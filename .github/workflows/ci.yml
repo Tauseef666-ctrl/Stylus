@@ -96,7 +96,7 @@ jobs:
 
       - name: Build distributable
         shell: pwsh
-        run: ./gradlew -Pvitune.desktopOnly=true :desktopApp:createDistributable --console=plain
+        run: ./gradlew "-Pvitune.desktopOnly=true" :desktopApp:createDistributable --console=plain
 
       - name: Bundle helper tools
         shell: pwsh
