@@ -129,6 +129,13 @@ jobs:
       - name: Verify bundled tools
         run: desktopApp/build/compose/binaries/main/app/ViTune/bin/ViTune --tools
 
+      - name: Smoke test MPRIS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dbus
+          dbus-run-session -- \
+            desktopApp/build/compose/binaries/main/app/ViTune/bin/ViTune --mpris-smoke
+
       - name: Package .deb
         run: |
           VERSION="${VITUNE_VERSION#v}"
@@ -181,7 +188,7 @@ jobs:
         shell: pwsh
         run: |
           $version = $env:VITUNE_VERSION -replace "^v", ""
-          ./gradlew -Pvitune.desktopOnly=true :desktopApp:createDistributable "-Pvitune.version=$version" --console=plain
+          ./gradlew "-Pvitune.desktopOnly=true" :desktopApp:createDistributable "-Pvitune.version=$version" --console=plain
 
       - name: Bundle helper tools
         shell: pwsh
@@ -199,7 +206,7 @@ jobs:
         shell: pwsh
         run: |
           $version = $env:VITUNE_VERSION -replace "^v", ""
-          ./gradlew -Pvitune.desktopOnly=true :desktopApp:packageMsi "-Pvitune.version=$version" --console=plain
+          ./gradlew "-Pvitune.desktopOnly=true" :desktopApp:packageMsi "-Pvitune.version=$version" --console=plain
 
       - name: Collect Windows artifacts
         shell: pwsh
