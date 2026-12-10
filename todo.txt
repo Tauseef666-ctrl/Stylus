@@ -18,7 +18,7 @@ Repo state (done)
 
 [x] This file created: todo.txt
 
-Rebrand to Stylus (local work; GitHub rename pending)
+Rebrand to Stylus
 -----------------------------------------------------
 [x] Display name, launcher labels, window title and MPRIS identity.
 [x] applicationId/namespace app.stylus.android, root project "stylus",
@@ -29,7 +29,7 @@ Rebrand to Stylus (local work; GitHub rename pending)
     icons, TV banner and Play Store icon.
 [x] Version reset to 1.0.0; release versionName no longer has -RELEASE.
 [x] Upstream attribution restored (bartoostveen/ViTune, 25huizengek1/ViTune).
-[ ] Rename GitHub repo ViTune -> Stylus and update the origin URL.
+[x] Renamed GitHub repo ViTune -> Stylus; origin now Tauseef666-ctrl/Stylus.
 [ ] Push the rebrand commit and confirm CI (shared, Android, Linux, Windows).
 [ ] Tag v1.0.0 once the release signing decision is settled.
 
