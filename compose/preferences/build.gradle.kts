@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "app.vitune.compose.preferences"
+    namespace = "app.stylus.compose.preferences"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {

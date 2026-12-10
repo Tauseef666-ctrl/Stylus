@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to build, without the leading v (e.g. 1.2.7)"
+        description: "Version to build, without the leading v (e.g. 1.0.0)"
         required: true
-        default: "1.2.7"
+        default: "1.0.0"
 
 permissions:
   contents: write
@@ -20,7 +20,7 @@ concurrency:
 
 env:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=4"
-  VITUNE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+  STYLUS_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
 
 jobs:
   android:
@@ -57,28 +57,28 @@ jobs:
 
       - name: Prepare signing keystore
         env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          KEYSTORE_BASE64: ${{ secrets.STYLUS_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.STYLUS_KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.STYLUS_KEYSTORE_ALIAS }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/vitune-release.keystore"
-            echo "ANDROID_NIGHTLY_KEYSTORE=$RUNNER_TEMP/vitune-release.keystore" >> "$GITHUB_ENV"
-            echo "ANDROID_NIGHTLY_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-            echo "ANDROID_NIGHTLY_KEYSTORE_ALIAS=$KEYSTORE_ALIAS" >> "$GITHUB_ENV"
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/stylus-release.keystore"
+            echo "STYLUS_KEYSTORE=$RUNNER_TEMP/stylus-release.keystore" >> "$GITHUB_ENV"
+            echo "STYLUS_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "STYLUS_KEYSTORE_ALIAS=$KEYSTORE_ALIAS" >> "$GITHUB_ENV"
             echo "::notice::Android APKs will be signed."
           else
-            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set; Android APKs will be unsigned."
+            echo "::warning::STYLUS_KEYSTORE_BASE64 is not set; Android APKs will be unsigned."
           fi
 
       - name: Build release APKs
         run: |
-          VERSION="${VITUNE_VERSION#v}"
-          ./gradlew :app:assembleRelease -Pvitune.version="$VERSION" --console=plain
+          VERSION="${STYLUS_VERSION#v}"
+          ./gradlew :app:assembleRelease -Pstylus.version="$VERSION" --console=plain
 
       - name: Collect APKs
         run: |
-          VERSION="${VITUNE_VERSION#v}"
+          VERSION="${STYLUS_VERSION#v}"
           mkdir -p dist
           count=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | wc -l)
           for apk in app/build/outputs/apk/release/*.apk; do
@@ -90,14 +90,14 @@ jobs:
               name="${name%-unsigned}"
               name="${name%-release}"
             fi
-            cp "$apk" "dist/vitune-${VERSION}-android-${name}.apk"
+            cp "$apk" "dist/stylus-${VERSION}-android-${name}.apk"
           done
           ls -lh dist
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: vitune-android-release
+          name: stylus-android-release
           path: dist/*.apk
           if-no-files-found: error
 
@@ -118,43 +118,43 @@ jobs:
 
       - name: Build distributable
         run: |
-          VERSION="${VITUNE_VERSION#v}"
-          ./gradlew -Pvitune.desktopOnly=true :desktopApp:createDistributable \
-            -Pvitune.version="$VERSION" --console=plain
+          VERSION="${STYLUS_VERSION#v}"
+          ./gradlew -Pstylus.desktopOnly=true :desktopApp:createDistributable \
+            -Pstylus.version="$VERSION" --console=plain
 
       - name: Bundle helper tools
         run: scripts/fetch-tools.sh
 
       - name: Verify bundled tools
-        run: desktopApp/build/compose/binaries/main/app/ViTune/bin/ViTune --tools
+        run: desktopApp/build/compose/binaries/main/app/Stylus/bin/Stylus --tools
 
       - name: Smoke test MPRIS
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends dbus
           dbus-run-session -- \
-            desktopApp/build/compose/binaries/main/app/ViTune/bin/ViTune --mpris-smoke
+            desktopApp/build/compose/binaries/main/app/Stylus/bin/Stylus --mpris-smoke
 
       - name: Package .deb
         run: |
-          VERSION="${VITUNE_VERSION#v}"
-          ./gradlew -Pvitune.desktopOnly=true :desktopApp:packageDeb \
-            -Pvitune.version="$VERSION" --console=plain
+          VERSION="${STYLUS_VERSION#v}"
+          ./gradlew -Pstylus.desktopOnly=true :desktopApp:packageDeb \
+            -Pstylus.version="$VERSION" --console=plain
 
       - name: Collect Linux artifacts
         run: |
-          VERSION="${VITUNE_VERSION#v}"
+          VERSION="${STYLUS_VERSION#v}"
           mkdir -p dist
-          tar -czf "dist/vitune-${VERSION}-linux-x86_64.tar.gz" \
-            -C desktopApp/build/compose/binaries/main/app ViTune
+          tar -czf "dist/stylus-${VERSION}-linux-x86_64.tar.gz" \
+            -C desktopApp/build/compose/binaries/main/app Stylus
           find desktopApp/build/compose/binaries/main/deb -name '*.deb' \
-            -exec cp {} "dist/vitune-${VERSION}-linux-x86_64.deb" \;
+            -exec cp {} "dist/stylus-${VERSION}-linux-x86_64.deb" \;
           ls -lh dist
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: vitune-linux-release
+          name: stylus-linux-release
           path: dist/*
           if-no-files-found: error
 
@@ -186,8 +186,8 @@ jobs:
       - name: Build distributable
         shell: pwsh
         run: |
-          $version = $env:VITUNE_VERSION -replace "^v", ""
-          ./gradlew "-Pvitune.desktopOnly=true" :desktopApp:createDistributable "-Pvitune.version=$version" --console=plain
+          $version = $env:STYLUS_VERSION -replace "^v", ""
+          ./gradlew "-Pstylus.desktopOnly=true" :desktopApp:createDistributable "-Pstylus.version=$version" --console=plain
 
       - name: Bundle helper tools
         shell: pwsh
@@ -196,28 +196,28 @@ jobs:
       - name: Verify bundled tools
         shell: pwsh
         run: |
-          $app = "desktopApp\build\compose\binaries\main\app\ViTune"
-          $proc = Start-Process -FilePath "$app\bin\ViTune.exe" -ArgumentList "--tools" -Wait -PassThru
-          if ($proc.ExitCode -ne 0) { throw "ViTune --tools failed with $($proc.ExitCode)" }
+          $app = "desktopApp\build\compose\binaries\main\app\Stylus"
+          $proc = Start-Process -FilePath "$app\bin\Stylus.exe" -ArgumentList "--tools" -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Stylus --tools failed with $($proc.ExitCode)" }
           & "$app\lib\app\tools\yt-dlp.exe" --version
 
       - name: Package MSI
         shell: pwsh
         run: |
-          $version = $env:VITUNE_VERSION -replace "^v", ""
-          ./gradlew "-Pvitune.desktopOnly=true" :desktopApp:packageMsi "-Pvitune.version=$version" --console=plain
+          $version = $env:STYLUS_VERSION -replace "^v", ""
+          ./gradlew "-Pstylus.desktopOnly=true" :desktopApp:packageMsi "-Pstylus.version=$version" --console=plain
 
       - name: Collect Windows artifacts
         shell: pwsh
         run: |
-          $version = $env:VITUNE_VERSION -replace "^v", ""
+          $version = $env:STYLUS_VERSION -replace "^v", ""
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Compress-Archive -Path "desktopApp\build\compose\binaries\main\app\ViTune\*" `
-            -DestinationPath "dist\vitune-$version-windows-x86_64.zip" -Force
+          Compress-Archive -Path "desktopApp\build\compose\binaries\main\app\Stylus\*" `
+            -DestinationPath "dist\stylus-$version-windows-x86_64.zip" -Force
           $msi = Get-ChildItem -Path "desktopApp\build\compose\binaries\main\msi" -Filter *.msi |
             Select-Object -First 1
           if ($msi) {
-            Copy-Item $msi.FullName "dist\vitune-$version-windows-x86_64.msi"
+            Copy-Item $msi.FullName "dist\stylus-$version-windows-x86_64.msi"
           } else {
             Write-Error "MSI was not produced"
           }
@@ -226,7 +226,7 @@ jobs:
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: vitune-windows-release
+          name: stylus-windows-release
           path: dist/*
           if-no-files-found: error
 
@@ -250,7 +250,7 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          name: ViTune ${{ env.VITUNE_VERSION }}
+          name: Stylus ${{ env.STYLUS_VERSION }}
           tag_name: ${{ github.event_name == 'push' && github.ref_name || format('v{0}', inputs.version) }}
           generate_release_notes: true
           fail_on_unmatched_files: true

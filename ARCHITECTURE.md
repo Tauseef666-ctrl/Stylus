@@ -1,6 +1,6 @@
 # Architecture
 
-ViTune is split into the original Android application and a new shared layer
+Stylus is split into the original Android application and a new shared layer
 that can also run on the JVM (Linux and Windows desktop).
 
 ```text
@@ -88,7 +88,7 @@ library:
 - `MprisInterfaces` declares `org.mpris.MediaPlayer2` and
   `org.mpris.MediaPlayer2.Player` with their properties and methods.
 - `MprisService` connects to the session bus, exports the object at
-  `/org/mpris/MediaPlayer2` under `org.mpris.MediaPlayer2.vitune`, and mirrors
+  `/org/mpris/MediaPlayer2` under `org.mpris.MediaPlayer2.stylus`, and mirrors
   player state through `PropertiesChanged` and `Seeked` signals.
 - `MprisControls` is a callback record owned by the UI. Play/pause/stop and seek
   go straight to the player engine; next/previous move through the search-result
@@ -101,7 +101,7 @@ library:
 ## Android compatibility
 
 The Android app is intentionally untouched. New modules are additive and are
-built only when the `vitune.desktopOnly` property is absent. This keeps the
+built only when the `stylus.desktopOnly` property is absent. This keeps the
 upstream Android build green while the shared layer grows.
 
 ## Runtime tools
@@ -114,7 +114,7 @@ Desktop streaming depends on three external binaries:
 | `deno` | Solve YouTube's JavaScript player challenge for yt-dlp |
 | `ffmpeg` | Decode audio into PCM for Java Sound |
 
-`ToolLocator` looks in `VITUNE_*` environment variables, then bundled `tools/`
+`ToolLocator` looks in `STYLUS_*` environment variables, then bundled `tools/`
 and `bin/` directories, then development directories, then `PATH`. Release
 archives and installers put the binaries in the application's `lib/app/tools`
 directory.

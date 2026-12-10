@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "app.vitune.compose.reordering"
+    namespace = "app.stylus.compose.reordering"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {

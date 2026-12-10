@@ -62,10 +62,10 @@ android {
 
     signingConfigs {
         create("ci") {
-            storeFile = System.getenv("ANDROID_NIGHTLY_KEYSTORE")?.let { file(it) }
-            storePassword = System.getenv("ANDROID_NIGHTLY_KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("ANDROID_NIGHTLY_KEYSTORE_ALIAS")
-            keyPassword = System.getenv("ANDROID_NIGHTLY_KEYSTORE_PASSWORD")
+            storeFile = System.getenv("STYLUS_KEYSTORE")?.let { file(it) }
+            storePassword = System.getenv("STYLUS_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("STYLUS_KEYSTORE_ALIAS")
+            keyPassword = System.getenv("STYLUS_KEYSTORE_PASSWORD")
         }
     }
 
@@ -73,14 +73,13 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-DEBUG"
-            manifestPlaceholders["appName"] = "ViTune Debug"
+            manifestPlaceholders["appName"] = "Stylus Debug"
         }
 
         release {
-            versionNameSuffix = "-RELEASE"
-            isMinifyEnabled = true
+                        isMinifyEnabled = true
             isShrinkResources = true
-            manifestPlaceholders["appName"] = "ViTune"
+            manifestPlaceholders["appName"] = "Stylus"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -89,7 +88,7 @@ android {
             // Sign tagged release builds when a keystore is provided by CI.
             // Without the environment variable the APK stays unsigned so that
             // local `assembleRelease` runs keep working.
-            if (System.getenv("ANDROID_NIGHTLY_KEYSTORE") != null) {
+            if (System.getenv("STYLUS_KEYSTORE") != null) {
                 signingConfig = signingConfigs.getByName("ci")
             }
         }
@@ -100,7 +99,7 @@ android {
 
             applicationIdSuffix = ".nightly"
             versionNameSuffix = "-NIGHTLY"
-            manifestPlaceholders["appName"] = "ViTune Nightly"
+            manifestPlaceholders["appName"] = "Stylus Nightly"
             signingConfig = signingConfigs.findByName("ci")
         }
     }

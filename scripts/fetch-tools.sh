@@ -7,7 +7,7 @@
 # Compose Desktop. CI overrides it after `createDistributable` has run.
 set -euo pipefail
 
-DEST="${1:-desktopApp/build/compose/binaries/main/app/ViTune/lib/app/tools}"
+DEST="${1:-desktopApp/build/compose/binaries/main/app/Stylus/lib/app/tools}"
 YTDLP_VERSION="${YTDLP_VERSION:-2026.11.23}"
 DENO_VERSION="${DENO_VERSION:-v2.9.8}"
 FFMPEG_URL="${FFMPEG_URL:-https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz}"
@@ -39,14 +39,14 @@ chmod +x "$DEST/ffmpeg"
 
 echo "==> Providing a default cookies placeholder note"
 cat > "$DEST/README-cookies.txt" <<'EOF'
-ViTune uses yt-dlp to resolve YouTube Music streams. If YouTube asks you to
+Stylus uses yt-dlp to resolve YouTube Music streams. If YouTube asks you to
 confirm you are not a bot, export your browser cookies in Netscape format and
 place them at:
 
-  ~/.config/vitune/cookies.txt      (Linux)
-  %APPDATA%\ViTune\cookies.txt     (Windows)
+  ~/.config/stylus/cookies.txt      (Linux)
+  %APPDATA%\Stylus\cookies.txt     (Windows)
 
-or point VITUNE_COOKIES at the file.
+or point STYLUS_COOKIES at the file.
 EOF
 
 echo "==> Versions"

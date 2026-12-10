@@ -3,7 +3,7 @@
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/fetch-tools.ps1 [-Destination <dir>]
 
 param(
-    [string]$Destination = "desktopApp/build/compose/binaries/main/app/ViTune/lib/app/tools",
+    [string]$Destination = "desktopApp/build/compose/binaries/main/app/Stylus/lib/app/tools",
     [string]$YtDlpVersion = "2026.11.23",
     [string]$DenoVersion = "v2.9.8",
     [string]$FfmpegUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
@@ -12,7 +12,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 New-Item -ItemType Directory -Force -Path $Destination | Out-Null
-$tmp = Join-Path $env:TEMP ("vitune-tools-" + [guid]::NewGuid().ToString("N"))
+$tmp = Join-Path $env:TEMP ("stylus-tools-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 
 try {

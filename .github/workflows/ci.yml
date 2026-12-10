@@ -33,7 +33,7 @@ jobs:
 
       - name: Run shared unit tests
         run: >-
-          ./gradlew -Pvitune.desktopOnly=true
+          ./gradlew -Pstylus.desktopOnly=true
           :shared:core:test :shared:network:test :shared:player:test :desktopApp:test
           --console=plain
 
@@ -75,7 +75,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: vitune-android-debug
+          name: stylus-android-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -96,7 +96,7 @@ jobs:
 
       - name: Build distributable
         shell: pwsh
-        run: ./gradlew "-Pvitune.desktopOnly=true" :desktopApp:createDistributable --console=plain
+        run: ./gradlew "-Pstylus.desktopOnly=true" :desktopApp:createDistributable --console=plain
 
       - name: Bundle helper tools
         shell: pwsh
@@ -105,10 +105,10 @@ jobs:
       - name: Verify bundled tools
         shell: pwsh
         run: |
-          $app = "desktopApp\build\compose\binaries\main\app\ViTune"
+          $app = "desktopApp\build\compose\binaries\main\app\Stylus"
           $tools = "$app\lib\app\tools"
-          $proc = Start-Process -FilePath "$app\bin\ViTune.exe" -ArgumentList "--tools" -Wait -PassThru
-          if ($proc.ExitCode -ne 0) { throw "ViTune --tools failed with $($proc.ExitCode)" }
+          $proc = Start-Process -FilePath "$app\bin\Stylus.exe" -ArgumentList "--tools" -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Stylus --tools failed with $($proc.ExitCode)" }
           & "$tools\yt-dlp.exe" --version
           & "$tools\deno.exe" --version | Select-Object -First 1
           & "$tools\ffmpeg.exe" -version | Select-Object -First 1
@@ -129,7 +129,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build distributable
-        run: ./gradlew -Pvitune.desktopOnly=true :desktopApp:createDistributable --console=plain
+        run: ./gradlew -Pstylus.desktopOnly=true :desktopApp:createDistributable --console=plain
 
       - name: Bundle helper tools
         run: scripts/fetch-tools.sh
@@ -138,10 +138,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb libasound2t64 dbus
-          desktopApp/build/compose/binaries/main/app/ViTune/bin/ViTune --tools
-          xvfb-run -a desktopApp/build/compose/binaries/main/app/ViTune/bin/ViTune --smoke-test
+          desktopApp/build/compose/binaries/main/app/Stylus/bin/Stylus --tools
+          xvfb-run -a desktopApp/build/compose/binaries/main/app/Stylus/bin/Stylus --smoke-test
 
       - name: Smoke test MPRIS
         run: |
           dbus-run-session -- \
-            desktopApp/build/compose/binaries/main/app/ViTune/bin/ViTune --mpris-smoke
+            desktopApp/build/compose/binaries/main/app/Stylus/bin/Stylus --mpris-smoke

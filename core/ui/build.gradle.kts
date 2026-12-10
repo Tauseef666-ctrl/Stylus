@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "app.vitune.core.ui"
+    namespace = "app.stylus.core.ui"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {

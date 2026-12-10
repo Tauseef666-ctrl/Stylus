@@ -1,4 +1,4 @@
-# Testing ViTune
+# Testing Stylus
 
 This checklist covers the cross-platform fork. Run the automated checks first,
 then the manual steps for the platform you are testing.
@@ -7,7 +7,7 @@ then the manual steps for the platform you are testing.
 
 ```bash
 # Shared models, network and player tests
-./gradlew -Pvitune.desktopOnly=true \
+./gradlew -Pstylus.desktopOnly=true \
   :shared:core:test :shared:network:test :shared:player:test :desktopApp:test
 
 # Android debug build (requires the Android SDK)
@@ -24,19 +24,19 @@ the repository root:
 
 ```bash
 # Verify that the bundled yt-dlp/FFmpeg can be found
-./gradlew -Pvitune.desktopOnly=true :desktopApp:run --args='--tools'
+./gradlew -Pstylus.desktopOnly=true :desktopApp:run --args='--tools'
 
 # Live YouTube Music search
-./gradlew -Pvitune.desktopOnly=true :desktopApp:run --args='--search=lofi'
+./gradlew -Pstylus.desktopOnly=true :desktopApp:run --args='--search=lofi'
 
 # Resolve a stream through yt-dlp
-./gradlew -Pvitune.desktopOnly=true :desktopApp:run --args='--ytdlp=dQw4w9WgXcQ'
+./gradlew -Pstylus.desktopOnly=true :desktopApp:run --args='--ytdlp=dQw4w9WgXcQ'
 
 # Resolve and play for twelve seconds
-./gradlew -Pvitune.desktopOnly=true :desktopApp:run --args='--play=lofi'
+./gradlew -Pstylus.desktopOnly=true :desktopApp:run --args='--play=lofi'
 
 # Export the MPRIS service on an isolated session bus
-dbus-run-session -- ./gradlew -Pvitune.desktopOnly=true \
+dbus-run-session -- ./gradlew -Pstylus.desktopOnly=true \
   :desktopApp:run --args='--mpris-smoke'
 ```
 
@@ -47,17 +47,17 @@ Expected output:
 - `--ytdlp` prints `YTDLP_OK <url>` (or `YTDLP_NULL` if YouTube blocks the request)
 - `--play` prints `PLAYING` states with an advancing position and finally
   `PLAY_OK advanced=true`
-- `--mpris-smoke` prints `MPRIS_OK org.mpris.MediaPlayer2.vitune`
+- `--mpris-smoke` prints `MPRIS_OK org.mpris.MediaPlayer2.stylus`
 
 For packaged builds, replace the Gradle command with the launcher:
 
 ```bash
-desktopApp/build/compose/binaries/main/app/ViTune/bin/ViTune --tools
+desktopApp/build/compose/binaries/main/app/Stylus/bin/Stylus --tools
 ```
 
-Set `VITUNE_YTDLP_DEBUG=1` to print the exact yt-dlp command, exit code and
-output. Use `VITUNE_COOKIES` or `~/.config/vitune/cookies.txt` if YouTube asks
-for bot verification. `VITUNE_YTDLP_IPV6=1` keeps IPv6 enabled; the default is
+Set `STYLUS_YTDLP_DEBUG=1` to print the exact yt-dlp command, exit code and
+output. Use `STYLUS_COOKIES` or `~/.config/stylus/cookies.txt` if YouTube asks
+for bot verification. `STYLUS_YTDLP_IPV6=1` keeps IPv6 enabled; the default is
 `--force-ipv4` because broken IPv6 routing makes yt-dlp hang.
 
 To exercise MPRIS playback and controls on a private bus, run the packaged app
@@ -65,14 +65,14 @@ with a hold time, then use `gdbus` from another shell:
 
 ```bash
 dbus-run-session -- bash -c '
-  desktopApp/build/compose/binaries/main/app/ViTune/bin/ViTune \
+  desktopApp/build/compose/binaries/main/app/Stylus/bin/Stylus \
     --mpris-play=lofi --mpris-hold=30000 &
   sleep 15
-  gdbus call --session --dest org.mpris.MediaPlayer2.vitune \
+  gdbus call --session --dest org.mpris.MediaPlayer2.stylus \
     --object-path /org/mpris/MediaPlayer2 \
     --method org.freedesktop.DBus.Properties.Get \
     org.mpris.MediaPlayer2.Player PlaybackStatus
-  gdbus call --session --dest org.mpris.MediaPlayer2.vitune \
+  gdbus call --session --dest org.mpris.MediaPlayer2.stylus \
     --object-path /org/mpris/MediaPlayer2 \
     --method org.mpris.MediaPlayer2.Player.Pause
   wait
@@ -85,7 +85,7 @@ dbus-run-session -- bash -c '
 - [ ] Search returns results within a few seconds.
 - [ ] Clicking a song starts playback and the position advances.
 - [ ] Pause and resume work.
-- [ ] The desktop media widget shows ViTune, the track title, artist and artwork.
+- [ ] The desktop media widget shows Stylus, the track title, artist and artwork.
 - [ ] Play/pause and stop work from the media widget.
 - [ ] Seeking from the media widget moves playback and updates the player bar.
 - [ ] The volume control in the media widget changes playback volume.
@@ -100,7 +100,7 @@ dbus-run-session -- bash -c '
 - [ ] The `.msi` installs and creates a Start Menu entry.
 - [ ] The `.zip` runs without Java installed system-wide.
 - [ ] Search and playback work.
-- [ ] `%APPDATA%\ViTune\cookies.txt` is picked up when present.
+- [ ] `%APPDATA%\Stylus\cookies.txt` is picked up when present.
 - [ ] Windows Defender does not block `yt-dlp.exe`, `deno.exe` or `ffmpeg.exe`.
 - [ ] Uninstalling removes the application but keeps user cookies/settings.
 

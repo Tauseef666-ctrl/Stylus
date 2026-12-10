@@ -31,14 +31,14 @@ kotlin {
 
 compose.desktop {
     application {
-        mainClass = "app.vitune.desktop.MainKt"
+        mainClass = "app.stylus.desktop.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi)
-            packageName = "ViTune"
+            packageName = "Stylus"
             packageVersion = project.version.toString()
-            description = "ViTune cross-platform music player"
-            vendor = "ViTune contributors"
+            description = "Stylus personal music player"
+            vendor = "Stylus contributors"
             copyright = "GPL-3.0"
 
             // dbus-java authenticates with the EXTERNAL SASL mechanism, which

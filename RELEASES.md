@@ -8,11 +8,11 @@ artifacts plus `SHA256SUMS`.
 
 | Platform | File |
 | --- | --- |
-| Android universal | `vitune-<version>-android-universal.apk` |
-| Linux portable | `vitune-<version>-linux-x86_64.tar.gz` |
-| Linux Debian | `vitune-<version>-linux-x86_64.deb` |
-| Windows portable | `vitune-<version>-windows-x86_64.zip` |
-| Windows installer | `vitune-<version>-windows-x86_64.msi` |
+| Android universal | `stylus-<version>-android-universal.apk` |
+| Linux portable | `stylus-<version>-linux-x86_64.tar.gz` |
+| Linux Debian | `stylus-<version>-linux-x86_64.deb` |
+| Windows portable | `stylus-<version>-windows-x86_64.zip` |
+| Windows installer | `stylus-<version>-windows-x86_64.msi` |
 | Checksums | `SHA256SUMS` |
 
 ## Creating a release
@@ -20,8 +20,8 @@ artifacts plus `SHA256SUMS`.
 ```bash
 git checkout port/cross-platform
 git pull --ff-only
-git tag v1.2.7
-git push origin v1.2.7
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
 You can also run the workflow manually from the Actions tab and provide a
@@ -32,18 +32,19 @@ desktop package version and the artifact names.
 
 Configure these repository secrets to sign Android release APKs:
 
-- `ANDROID_KEYSTORE_BASE64`
-- `ANDROID_KEYSTORE_PASSWORD`
-- `ANDROID_KEYSTORE_ALIAS`
+- `STYLUS_KEYSTORE_BASE64`
+- `STYLUS_KEYSTORE_PASSWORD`
+- `STYLUS_KEYSTORE_ALIAS`
 
 Without them the Android artifacts are unsigned. Desktop artifacts are not
 code-signed yet; Windows SmartScreen may show a warning.
 
 ## Version history
 
-### 1.2.7 — cross-platform preview
+### 1.0.0 — first Stylus release
 
-Fork baseline. Matches upstream 1.2.7 for Android and adds:
+First release under the Stylus name. Android keeps the upstream ViTune feature
+set and library; the desktop application adds:
 
 - Shared Kotlin modules: `shared/core`, `shared/network`, `shared/player`
 - Compose Desktop application for Linux and Windows

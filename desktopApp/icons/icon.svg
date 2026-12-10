@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070B14"/>
+      <stop offset="0.55" stop-color="#0D1422"/>
+      <stop offset="1" stop-color="#161D30"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8E4A6"/>
+      <stop offset="0.38" stop-color="#E7BE63"/>
+      <stop offset="0.72" stop-color="#C98D2E"/>
+      <stop offset="1" stop-color="#8E5E18"/>
+    </linearGradient>
+    <linearGradient id="goldSoft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4D68C"/>
+      <stop offset="1" stop-color="#B77A22"/>
+    </linearGradient>
+    <radialGradient id="disc" cx="0.34" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#202A3E"/>
+      <stop offset="0.55" stop-color="#111827"/>
+      <stop offset="1" stop-color="#070A11"/>
+    </radialGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <rect x="18" y="18" width="988" height="988" rx="208" fill="none" stroke="#222B40" stroke-width="2" opacity="0.8"/>
+
+  <circle cx="480" cy="560" r="304" fill="url(#disc)" stroke="url(#gold)" stroke-width="12"/>
+  <circle cx="480" cy="560" r="258" fill="none" stroke="#C99A48" stroke-width="2.5" opacity="0.45"/>
+  <circle cx="480" cy="560" r="222" fill="none" stroke="#8B6A31" stroke-width="2.2" opacity="0.5"/>
+  <circle cx="480" cy="560" r="186" fill="none" stroke="#C99A48" stroke-width="2.2" opacity="0.38"/>
+  <circle cx="480" cy="560" r="150" fill="none" stroke="#8B6A31" stroke-width="2" opacity="0.45"/>
+  <circle cx="480" cy="560" r="116" fill="none" stroke="#C99A48" stroke-width="2" opacity="0.32"/>
+
+  <circle cx="480" cy="560" r="92" fill="url(#goldSoft)"/>
+  <circle cx="480" cy="560" r="66" fill="#0C1220"/>
+  <circle cx="480" cy="560" r="16" fill="url(#gold)"/>
+  <circle cx="480" cy="560" r="8" fill="#070B14"/>
+
+  <path d="M 330 690 C 330 596, 468 600, 468 542 C 468 484, 358 486, 358 398"
+        fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round" opacity="0.32"/>
+
+  <path d="M 862 158 C 784 240, 704 344, 626 462"
+        fill="none" stroke="url(#gold)" stroke-width="34" stroke-linecap="round" filter="url(#softGlow)"/>
+  <path d="M 626 462 L 666 502 L 606 560 L 568 516 Z" fill="url(#gold)"/>
+  <path d="M 590 532 L 548 596 L 578 602 Z" fill="url(#goldSoft)"/>
+  <circle cx="548" cy="596" r="11" fill="#F8E4A6"/>
+
+  <circle cx="862" cy="158" r="32" fill="url(#gold)"/>
+  <circle cx="862" cy="158" r="15" fill="#0C1220"/>
+</svg>

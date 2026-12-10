@@ -22,11 +22,11 @@ tasks.register<Delete>("clean") {
 }
 
 val topLevelLibs = libs
-val vituneVersion = providers.gradleProperty("vitune.version").getOrElse("1.2.7")
+val stylusVersion = providers.gradleProperty("stylus.version").getOrElse("1.0.0")
 
 allprojects {
-    group = "app.vitune"
-    version = vituneVersion
+    group = "app.stylus"
+    version = stylusVersion
 
     apply(plugin = "dev.detekt")
 

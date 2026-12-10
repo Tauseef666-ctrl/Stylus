@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "app.vitune.core.data"
+    namespace = "app.stylus.core.data"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {

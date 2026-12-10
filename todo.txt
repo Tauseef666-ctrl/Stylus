@@ -1,7 +1,7 @@
-ViTune Cross-Platform Port - MASTER TODO
+Stylus Cross-Platform Port - MASTER TODO
 ========================================
 Started: 2026-12-03
-Last updated: 2026-12-04
+Last updated: 2026-12-10
 Goal: one Kotlin codebase -> Android app, Linux app, Windows app (web/wasm later),
 with shared releases published from GitHub tags.
 
@@ -9,23 +9,38 @@ Status legend: [x] done   [~] in progress / partially done   [ ] not started
 
 Repo state (done)
 -----------------
-[x] Fork created: https://github.com/Tauseef666-ctrl/ViTune
-[x] Local remote "origin"   -> https://github.com/Tauseef666-ctrl/ViTune.git
+[x] Fork created: https://github.com/Tauseef666-ctrl/Stylus
+[x] Local remote "origin"   -> https://github.com/Tauseef666-ctrl/Stylus.git
 [x] Local remote "upstream" -> https://github.com/bartoostveen/ViTune.git
 [x] Working branch: port/cross-platform
-[x] Session moved into: /home/tauseef-khan/git/web/ViTune
+[x] Local checkout: /home/tauseef-khan/git/web/ViTune (folder name kept)
 [x] License preserved: GPL-3.0 (keep attribution to upstream authors)
 
 [x] This file created: todo.txt
+
+Rebrand to Stylus (local work; GitHub rename pending)
+-----------------------------------------------------
+[x] Display name, launcher labels, window title and MPRIS identity.
+[x] applicationId/namespace app.stylus.android, root project "stylus",
+    Kotlin packages app.stylus.*, Room schema
+    app.stylus.android.DatabaseInitializer.
+[x] Docs, CI workflows, release artifact names and STYLUS_* env vars.
+[x] New original logo: desktop PNG/ICO/SVG, Android legacy, adaptive and round
+    icons, TV banner and Play Store icon.
+[x] Version reset to 1.0.0; release versionName no longer has -RELEASE.
+[x] Upstream attribution restored (bartoostveen/ViTune, 25huizengek1/ViTune).
+[ ] Rename GitHub repo ViTune -> Stylus and update the origin URL.
+[ ] Push the rebrand commit and confirm CI (shared, Android, Linux, Windows).
+[ ] Tag v1.0.0 once the release signing decision is settled.
 
 [x] GitHub Actions CI: shared tests, Android debug APK, Linux bundle smoke test
     (.github/workflows/ci.yml).
 [x] Tag-driven release workflow for Android APK, Linux tar.gz/deb, Windows
     zip/MSI + SHA256SUMS (.github/workflows/release.yml).
-[x] Desktop build can skip Android-only modules with -Pvitune.desktopOnly.
+[x] Desktop build can skip Android-only modules with -Pstylus.desktopOnly.
 [x] Helper-tool fetch scripts: scripts/fetch-tools.sh / fetch-tools.ps1.
 [x] README rewritten for the fork; RELEASES.md and TESTING.md added.
-[x] Optional Android release signing via ANDROID_KEYSTORE_* secrets.
+[x] Optional Android release signing via STYLUS_KEYSTORE_* secrets.
 
 Local toolchain (temporary; safe to delete when builds are verified)
 --------------------------------------------------------------------
@@ -84,7 +99,7 @@ Local toolchain (temporary; safe to delete when builds are verified)
 [ ] ContentResolver / local file picker -> Android impl + desktop file dialog adapter.
 [ ] Android Auto -> Android-only module; not in shared UI.
 [~] Chaquopy Python 3.14 + yt-dlp -> shared providers first; desktop uses optional
-    yt-dlp sidecar fallback (VITUNE_YTDLP / PATH detection implemented).
+    yt-dlp sidecar fallback (STYLUS_YTDLP / PATH detection implemented).
 [ ] QuickJS native qjs (app/src/main/cpp, CMakeLists.txt) ->
     keep for Android; desktop uses a JVM JS runtime or remove if providers cover
     the po-token/player-js challenge.
@@ -129,7 +144,7 @@ Local toolchain (temporary; safe to delete when builds are verified)
     remains as fallback. Without cookies YouTube may demand bot verification.
 [~] Desktop audio: volume done (MPRIS + engine gain); normalization, gapless
     and global media keys still pending.
-[x] Linux integration: MPRIS2 D-Bus adapter (org.mpris.MediaPlayer2.vitune).
+[x] Linux integration: MPRIS2 D-Bus adapter (org.mpris.MediaPlayer2.stylus).
     Play/Pause/Stop/Next/Previous/Seek/SetPosition/Volume, metadata and
     PropertiesChanged/Seeked signals verified on a private D-Bus session.
 [ ] Windows integration: SMTC/media-key adapter (later phase).
@@ -152,7 +167,7 @@ Local toolchain (temporary; safe to delete when builds are verified)
 [x] Configure JDK toolchain (25, matching current gradle-daemon-jvm.properties).
 [~] Desktop packaging tasks:
       - Linux: packageDeb target configured; createDistributable builds and the
-        bundled ViTune binary passes the smoke test under Xvfb.
+        bundled Stylus binary passes the smoke test under Xvfb.
       - Windows: packageMsi target configured; built in CI (needs WiX 3),
         not manually tested on Windows yet.
       - AppImage + Flatpak still pending
@@ -215,14 +230,14 @@ Local toolchain (temporary; safe to delete when builds are verified)
     position advances (verified with --play smoke test).
 [x] Verify no regression in the Android build after each step.
     `./gradlew :app:assembleDebug` => BUILD SUCCESSFUL, APK produced.
-[ ] Commit each sprint step on port/cross-platform; push to fork origin
-    (new shared modules and desktopApp are still uncommitted).
+[x] Commit sprint steps on port/cross-platform and push to fork origin
+    (rebrand commit is next; feature work follows).
 
 Notes / decisions log
 ---------------------
 - 2026-12-03: Waydroid was evaluated as the quick way to run the unmodified APK,
   but the chosen direction is a real KMP port per user request.
-- Upstream remote is bartoostveen/ViTune; fork is Tauseef666-ctrl/ViTune.
+- Upstream remote is bartoostveen/ViTune; fork is Tauseef666-ctrl/Stylus.
 - Do not delete the existing Android implementation; it becomes androidApp.
 - 2026-12-03: Toolchain, SDK, Gradle wrapper repair committed (d780192c).
 - 2026-12-03: Added shared/core, shared/network, shared/player and desktopApp.
@@ -234,12 +249,12 @@ Notes / decisions log
   the FFmpeg engine.
 - 2026-12-04: Android debug APK assembled successfully:
   app/build/outputs/apk/debug/app-debug.apk (~55 MB).
-- 2026-12-04: Desktop `createDistributable` builds and the bundled ViTune
+- 2026-12-04: Desktop `createDistributable` builds and the bundled Stylus
   binary passes `--smoke-test` under Xvfb.
 - 2026-12-04: Fixed playback. Desktop now resolves through yt-dlp + Deno
   (for JS challenges) and an optional Netscape cookies.txt. Cookies for local
-  testing were exported from Brave to ~/.config/vitune/cookies.txt.
-  Environment: VITUNE_YTDLP, VITUNE_COOKIES, VITUNE_FFMPEG, VITUNE_YTDLP_DEBUG.
+  testing were exported from Brave to ~/.config/stylus/cookies.txt.
+  Environment: STYLUS_YTDLP, STYLUS_COOKIES, STYLUS_FFMPEG, STYLUS_YTDLP_DEBUG.
   `--play=lofi` smoke test now reaches PLAYING with an advancing position.
 - 2026-12-04: Fixed a yt-dlp deadlock: stdout was read only after waitFor, so a
   timed-out process blocked forever. Output is now drained concurrently and the
@@ -249,8 +264,9 @@ Notes / decisions log
 - 2026-12-04: Linux MPRIS2 integration added with dbus-java 5.2.2. The jpackage
   runtime must include jdk.security.auth for EXTERNAL SASL auth. Tested with
   dbus-run-session + gdbus: service discovery, metadata, play/pause, seek and
-  PropertiesChanged signals all work. DesktopEntry is "ViTune-ViTune" to match
+  PropertiesChanged signals all work. DesktopEntry is "Stylus-Stylus" to match
   the .desktop filename generated by jpackage (<package>-<launcher>.desktop).
-- 2026-12-04: Everything project-related lives in /home/tauseef-khan/git/web/ViTune.
+- 2026-12-04: Everything project-related lives in the local checkout
+  (currently /home/tauseef-khan/git/web/ViTune).
   Toolchain size: .toolchain ~304 MB, .sdk ~2.8 GB (both gitignored, removable).
   Gradle distribution cache lives in ~/.gradle (shared, ~2.7 GB).

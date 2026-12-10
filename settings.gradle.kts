@@ -27,14 +27,14 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-rootProject.name = "vitune"
+rootProject.name = "stylus"
 
 // Android-only modules are skipped when building just the desktop app, e.g.
-// `./gradlew -Pvitune.desktopOnly :desktopApp:createDistributable`. This keeps
+// `./gradlew -Pstylus.desktopOnly :desktopApp:createDistributable`. This keeps
 // desktop CI runners from needing an Android SDK.
-val desktopOnlyProperty = gradle.startParameter.projectProperties["vitune.desktopOnly"]
+val desktopOnlyProperty = gradle.startParameter.projectProperties["stylus.desktopOnly"]
 val desktopOnly = (desktopOnlyProperty != null && desktopOnlyProperty != "false") ||
-    System.getenv("VITUNE_DESKTOP_ONLY") == "true"
+    System.getenv("STYLUS_DESKTOP_ONLY") == "true"
 
 include(":shared:core")
 include(":shared:network")
