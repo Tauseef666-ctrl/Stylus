@@ -74,8 +74,7 @@ jobs:
       - name: Build release APKs
         run: |
           VERSION="${VITUNE_VERSION#v}"
-          ANDROID_VERSION_CODE="${GITHUB_RUN_NUMBER}" \
-            ./gradlew :app:assembleRelease -Pvitune.version="$VERSION" --console=plain
+          ./gradlew :app:assembleRelease -Pvitune.version="$VERSION" --console=plain
 
       - name: Collect APKs
         run: |

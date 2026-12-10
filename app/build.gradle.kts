@@ -9,6 +9,16 @@ plugins {
     alias(libs.plugins.chaquo)
 }
 
+// A stable, monotonic version code derived from the release version so tag
+// builds are installable over each other without depending on CI run numbers.
+fun versionCodeFor(version: String): Int {
+    val parts = version.removePrefix("v").substringBefore('-').split('.')
+    val major = parts.getOrNull(0)?.toIntOrNull() ?: 1
+    val minor = parts.getOrNull(1)?.toIntOrNull() ?: 0
+    val patch = parts.getOrNull(2)?.toIntOrNull() ?: 0
+    return major * 10_000_000 + minor * 100_000 + patch * 100
+}
+
 android {
     val appId = "${project.group}.android"
 
@@ -25,7 +35,8 @@ android {
         minSdk = 24
         targetSdk = 37
 
-        versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 28
+        versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull()
+            ?: versionCodeFor(project.version.toString())
         versionName = project.version.toString()
 
         ndk {
