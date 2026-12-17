@@ -1,8 +1,10 @@
 package app.stylus.shared.network
 
 import app.stylus.providers.innertube.Innertube
+import app.stylus.providers.innertube.models.bodies.NextBody
 import app.stylus.providers.innertube.models.bodies.PlayerBody
 import app.stylus.providers.innertube.models.bodies.SearchBody
+import app.stylus.providers.innertube.requests.nextPage
 import app.stylus.providers.innertube.requests.player
 import app.stylus.providers.innertube.requests.searchPage
 import app.stylus.providers.innertube.utils.from
@@ -14,6 +16,9 @@ import kotlinx.coroutines.CancellationException
 interface MusicService {
     suspend fun searchSongs(query: String, limit: Int = 30): Result<List<Song>>
     suspend fun resolveAudioStream(videoId: String): Result<AudioStream>
+
+    /** Songs that follow [videoId] in YouTube Music's automix radio. */
+    suspend fun relatedSongs(videoId: String, limit: Int = 30): Result<List<Song>>
 }
 
 class InnertubeMusicService(
@@ -36,6 +41,22 @@ class InnertubeMusicService(
         page.items
             .orEmpty()
             .map { it.toSharedSong() }
+            .take(limit)
+    }
+
+    override suspend fun relatedSongs(videoId: String, limit: Int): Result<List<Song>> = resultOf {
+        require(videoId.isNotBlank()) { "Video id must not be blank" }
+
+        val page = Innertube
+            .nextPage(NextBody(videoId = videoId))
+            ?.getOrThrow()
+            ?: error("The radio provider returned no response")
+
+        page.itemsPage
+            ?.items
+            .orEmpty()
+            .mapNotNull { item -> item.toSharedSong().takeIf { it.id != videoId } }
+            .distinctBy(Song::id)
             .take(limit)
     }
 
@@ -99,10 +120,11 @@ class InnertubeMusicService(
     )
 }
 
+@Suppress("TooGenericExceptionCaught")
 private inline fun <T> resultOf(block: () -> T): Result<T> = try {
     Result.success(block())
 } catch (exception: CancellationException) {
     throw exception
-} catch (exception: Throwable) {
+} catch (exception: Exception) {
     Result.failure(exception)
 }

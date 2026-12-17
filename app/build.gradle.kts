@@ -251,6 +251,7 @@ dependencies {
     implementation(projects.providers.piped)
     implementation(projects.providers.sponsorblock)
     implementation(projects.providers.translate)
+    implementation(projects.shared.radio)
     implementation(projects.core.data)
     implementation(projects.core.ui)
 }

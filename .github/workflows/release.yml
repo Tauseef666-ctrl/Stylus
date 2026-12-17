@@ -197,9 +197,13 @@ jobs:
         shell: pwsh
         run: |
           $app = "desktopApp\build\compose\binaries\main\app\Stylus"
-          $proc = Start-Process -FilePath "$app\bin\Stylus.exe" -ArgumentList "--tools" -Wait -PassThru
+          $exe = Get-ChildItem -Path $app -Filter "Stylus.exe" -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "Stylus.exe was not found under $app" }
+          $proc = Start-Process -FilePath $exe.FullName -ArgumentList "--tools" -Wait -PassThru
           if ($proc.ExitCode -ne 0) { throw "Stylus --tools failed with $($proc.ExitCode)" }
-          & "$app\lib\app\tools\yt-dlp.exe" --version
+          $ytdlp = Get-ChildItem -Path $app -Filter "yt-dlp.exe" -Recurse | Select-Object -First 1
+          if (-not $ytdlp) { throw "yt-dlp.exe was not bundled" }
+          & $ytdlp.FullName --version
 
       - name: Package MSI
         shell: pwsh

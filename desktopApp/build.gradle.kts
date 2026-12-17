@@ -14,9 +14,11 @@ dependencies {
     implementation(projects.shared.core)
     implementation(projects.shared.network)
     implementation(projects.shared.player)
+    implementation(projects.shared.radio)
 
     implementation(libs.kotlin.coroutines)
     implementation(libs.kotlin.coroutines.swing)
+    implementation(libs.kotlin.immutable)
 
     implementation(libs.dbus.core)
     implementation(libs.dbus.transport.jnr)

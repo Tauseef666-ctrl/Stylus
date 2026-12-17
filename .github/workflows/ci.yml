@@ -34,7 +34,7 @@ jobs:
       - name: Run shared unit tests
         run: >-
           ./gradlew -Pstylus.desktopOnly=true
-          :shared:core:test :shared:network:test :shared:player:test :desktopApp:test
+          :shared:core:test :shared:network:test :shared:player:test :shared:radio:test :desktopApp:test
           --console=plain
 
   android:
@@ -106,9 +106,13 @@ jobs:
         shell: pwsh
         run: |
           $app = "desktopApp\build\compose\binaries\main\app\Stylus"
-          $tools = "$app\lib\app\tools"
-          $proc = Start-Process -FilePath "$app\bin\Stylus.exe" -ArgumentList "--tools" -Wait -PassThru
+          $exe = Get-ChildItem -Path $app -Filter "Stylus.exe" -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "Stylus.exe was not found under $app" }
+          $proc = Start-Process -FilePath $exe.FullName -ArgumentList "--tools" -Wait -PassThru
           if ($proc.ExitCode -ne 0) { throw "Stylus --tools failed with $($proc.ExitCode)" }
+          $ytdlp = Get-ChildItem -Path $app -Filter "yt-dlp.exe" -Recurse | Select-Object -First 1
+          if (-not $ytdlp) { throw "yt-dlp.exe was not bundled" }
+          $tools = $ytdlp.DirectoryName
           & "$tools\yt-dlp.exe" --version
           & "$tools\deno.exe" --version | Select-Object -First 1
           & "$tools\ffmpeg.exe" -version | Select-Object -First 1

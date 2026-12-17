@@ -16,6 +16,7 @@ data class PlaybackState(
         LOADING,
         PLAYING,
         PAUSED,
+        ENDED,
         ERROR
     }
 

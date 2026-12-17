@@ -267,6 +267,8 @@
     <string name="show_troubleshoot_section">Show troubleshoot section</string>
     <string name="persistent_queue">Persistent queue</string>
     <string name="persistent_queue_description">Save and restore playing songs</string>
+    <string name="radio_autoplay">Smart radio autoplay</string>
+    <string name="radio_autoplay_description">Continue with a personalised mix when the queue ends</string>
     <string name="resume_playback">Resume playback</string>
     <string name="resume_playback_description">When a wired or Bluetooth device is connected</string>
     <string name="stop_when_closed">Stop when closed</string>

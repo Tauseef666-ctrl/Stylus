@@ -80,6 +80,7 @@ import app.stylus.android.utils.ActionReceiver
 import app.stylus.android.utils.ConditionalCacheDataSourceFactory
 import app.stylus.android.utils.GlyphInterface
 import app.stylus.android.utils.InvincibleService
+import app.stylus.android.utils.SmartRadioSession
 import app.stylus.android.utils.TimerJob
 import app.stylus.android.utils.YouTubeDLResponse
 import app.stylus.android.utils.YouTubeRadio
@@ -225,7 +226,10 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
     private val metadataBuilder = MediaMetadata.Builder()
 
     private var timerJob: TimerJob? by mutableStateOf(null)
-    private var radio: YouTubeRadio? = null
+    private val smartRadio = SmartRadioSession()
+    private var radioActive = false
+    private var isLoadingSmartRadio = false
+    private var smartRadioJob: Job? = null
 
     private lateinit var bitmapProvider: BitmapProvider
 
@@ -502,6 +506,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
 
         mediaItemState.update { mediaItem }
 
+        mediaItem?.let(smartRadio::onTrackStarted)
         maybeRecoverPlaybackError()
         maybeNormalizeVolume()
         maybeProcessRadio()
@@ -577,10 +582,29 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
 
     private fun maybeProcessRadio() {
         if (player.mediaItemCount - player.currentMediaItemIndex > 3) return
+        if (!radioActive && !PlayerPreferences.radioAutoplay) return
+        if (isLoadingSmartRadio) return
 
-        radio?.let { radio ->
-            coroutineScope.launch(Dispatchers.Main) {
-                player.addMediaItems(radio.process())
+        val current = player.currentMediaItem ?: return
+        val recent = player.currentTimeline.mediaItems
+            .take(player.currentMediaItemIndex + 1)
+            .takeLast(4)
+
+        isLoadingSmartRadio = true
+        smartRadioJob?.cancel()
+        smartRadioJob = coroutineScope.launch {
+            val picks = runCatching { smartRadio.next(current, recent) }.getOrDefault(emptyList())
+
+            withContext(Dispatchers.Main) {
+                isLoadingSmartRadio = false
+                if (picks.isNotEmpty() && player.mediaItemCount - player.currentMediaItemIndex <= 3) {
+                    val wasEnded = player.playbackState == Player.STATE_ENDED
+                    player.addMediaItems(picks)
+                    if (wasEnded) {
+                        player.seekToNextMediaItem()
+                        player.play()
+                    }
+                }
             }
         }
     }
@@ -1196,7 +1220,8 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
 
         private fun startRadio(endpoint: NavigationEndpoint.Endpoint.Watch?, justAdd: Boolean) {
             radioJob?.cancel()
-            radio = null
+            radioActive = true
+            smartRadio.reset()
 
             YouTubeRadio(
                 endpoint?.videoId,
@@ -1216,7 +1241,6 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                         }
                     }
 
-                    radio = radioData
                     isLoadingRadio = false
                 }
             }
@@ -1225,7 +1249,10 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
         fun stopRadio() {
             isLoadingRadio = false
             radioJob?.cancel()
-            radio = null
+            radioActive = false
+            smartRadioJob?.cancel()
+            isLoadingSmartRadio = false
+            smartRadio.reset()
         }
 
         /**

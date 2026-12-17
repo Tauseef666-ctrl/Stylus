@@ -1,0 +1,1046 @@
+package app.stylus.desktop.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.stylus.desktop.mpris.MprisControls
+import app.stylus.desktop.mpris.MprisService
+import app.stylus.desktop.radio.DesktopRadio
+import app.stylus.desktop.settings.DesktopSettings
+import app.stylus.desktop.settings.SettingsStore
+import app.stylus.desktop.ui.theme.StylusTheme
+import app.stylus.shared.core.model.Song
+import app.stylus.shared.core.model.formatDuration
+import app.stylus.shared.network.InnertubeMusicService
+import app.stylus.shared.network.LyricsService
+import app.stylus.shared.network.SongLyrics
+import app.stylus.shared.player.FfmpegPlayerEngine
+import app.stylus.shared.player.PlaybackState
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private val suggestionQueries = listOf("Lo-fi beats", "Jazz classics", "Synthwave", "Acoustic covers")
+
+@Composable
+fun StylusApp(
+    smokeTest: Boolean,
+    onExit: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val service = remember { InnertubeMusicService() }
+    val radio = remember { DesktopRadio(service) }
+    val lyricsService = remember { LyricsService() }
+    val player = remember { FfmpegPlayerEngine() }
+    val settingsStore = remember { SettingsStore() }
+    val storedSettings = remember { settingsStore.load() }
+    val playback by player.state.collectAsState()
+    val scope = rememberCoroutineScope()
+
+    var themeKey by remember { mutableStateOf(storedSettings.themeKey) }
+    var autoplay by remember { mutableStateOf(storedSettings.autoplay) }
+    var sidebarVisible by remember { mutableStateOf(storedSettings.sidebarVisible) }
+    var queue by remember { mutableStateOf(storedSettings.queue.toImmutableList()) }
+    var queueIndex by remember { mutableStateOf(storedSettings.queueIndex) }
+
+    var query by remember { mutableStateOf("") }
+    var songs by remember { mutableStateOf<ImmutableList<Song>>(persistentListOf()) }
+    var searchPerformed by remember { mutableStateOf(false) }
+    var searching by remember { mutableStateOf(false) }
+    var resolvingId by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var recommendations by remember { mutableStateOf<ImmutableList<Song>>(persistentListOf()) }
+    var loadingRecommendations by remember { mutableStateOf(false) }
+    var startingRadio by remember { mutableStateOf(false) }
+    var advancing by remember { mutableStateOf(false) }
+    var lyrics by remember { mutableStateOf<SongLyrics?>(null) }
+    var lyricsLoading by remember { mutableStateOf(false) }
+    var mprisReady by remember { mutableStateOf(false) }
+    var volume by remember { mutableFloatStateOf(1f) }
+    val resolveJob = remember { mutableStateOf<Job?>(null) }
+
+    val theme = StylusTheme.fromKey(themeKey)
+
+    DisposableEffect(player) {
+        onDispose(player::release)
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            settingsStore.save(
+                DesktopSettings(
+                    themeKey = themeKey,
+                    autoplay = autoplay,
+                    sidebarVisible = sidebarVisible,
+                    queue = queue,
+                    queueIndex = queueIndex
+                )
+            )
+        }
+    }
+
+    LaunchedEffect(themeKey, autoplay, sidebarVisible, queue, queueIndex) {
+        delay(300)
+        settingsStore.save(
+            DesktopSettings(
+                themeKey = themeKey,
+                autoplay = autoplay,
+                sidebarVisible = sidebarVisible,
+                queue = queue,
+                queueIndex = queueIndex
+            )
+        )
+    }
+
+    LaunchedEffect(volume) {
+        player.setVolume(volume.toDouble())
+    }
+
+    val currentOnExit by rememberUpdatedState(onExit)
+
+    LaunchedEffect(smokeTest) {
+        if (smokeTest) {
+            delay(1_200)
+            println("SMOKE_OK")
+            currentOnExit()
+        }
+    }
+
+    fun selectTheme(next: StylusTheme) {
+        themeKey = next.key
+    }
+
+    fun search(override: String? = null) {
+        val trimmed = (override ?: query).trim()
+        if (trimmed.isEmpty() || searching) return
+
+        query = trimmed
+        searching = true
+        searchPerformed = true
+        error = null
+
+        scope.launch {
+            service.searchSongs(trimmed)
+                .onSuccess { songs = it.toImmutableList() }
+                .onFailure { error = it.message ?: "Search failed" }
+            searching = false
+        }
+    }
+
+    fun playSong(song: Song, source: List<Song>) {
+        resolveJob.value?.cancel()
+        radio.onTrackStarted(song)
+        queue = source.ifEmpty { listOf(song) }.toImmutableList()
+        queueIndex = queue.indexOfFirst { it.id == song.id }.takeIf { it >= 0 } ?: 0
+        resolvingId = song.id
+        error = null
+
+        resolveJob.value = scope.launch {
+            val result = service.resolveAudioStream(song.id)
+            val stream = result.getOrNull()
+
+            if (stream != null) {
+                player.play(stream, song)
+            } else {
+                error = result.exceptionOrNull()?.message ?: "Could not resolve this song"
+            }
+            resolvingId = null
+        }
+    }
+
+    fun playIndex(index: Int) {
+        queue.getOrNull(index)?.let { playSong(it, queue) }
+    }
+
+    fun appendAndPlay(song: Song) {
+        if (queue.none { it.id == song.id }) {
+            queue = (queue + song).toImmutableList()
+        }
+        playSong(song, queue)
+    }
+
+    fun addToQueue(song: Song) {
+        if (queue.none { it.id == song.id }) {
+            queue = (queue + song).toImmutableList()
+        }
+    }
+
+    fun refreshRecommendations(seed: Song? = playback.song ?: queue.getOrNull(queueIndex)) {
+        if (seed == null || loadingRecommendations || startingRadio) return
+
+        loadingRecommendations = true
+        scope.launch {
+            recommendations = radio.upcoming(8, seed)
+                .filterNot { candidate -> queue.any { it.id == candidate.id } }
+                .toImmutableList()
+            loadingRecommendations = false
+        }
+    }
+
+    fun startRadio(song: Song) {
+        if (startingRadio) return
+
+        startingRadio = true
+        error = null
+
+        scope.launch {
+            val picks = radio.start(song)
+            startingRadio = false
+
+            if (picks.isEmpty()) {
+                error = "Could not build a radio mix for this track"
+                return@launch
+            }
+
+            val mix = (listOf(song) + picks)
+                .distinctBy(Song::id)
+                .toImmutableList()
+            playSong(song, mix)
+            refreshRecommendations(song)
+        }
+    }
+
+    fun requestNext(manual: Boolean) {
+        val nextIndex = queueIndex + 1
+        if (nextIndex in queue.indices) {
+            playIndex(nextIndex)
+            return
+        }
+
+        val current = playback.song ?: queue.getOrNull(queueIndex) ?: return
+        if (!autoplay && !manual) return
+        if (advancing) return
+
+        advancing = true
+        scope.launch {
+            val next = radio.next(current)
+            advancing = false
+
+            if (next != null) {
+                appendAndPlay(next)
+                refreshRecommendations()
+            } else if (manual) {
+                error = "No radio suggestions available right now"
+            }
+        }
+    }
+
+    fun playPrevious() {
+        val active = playback.status == PlaybackState.Status.PLAYING ||
+            playback.status == PlaybackState.Status.PAUSED
+
+        if (active && playback.positionMs > 3_000) {
+            player.seekTo(0)
+            return
+        }
+
+        val previous = queueIndex - 1
+        if (previous in queue.indices) {
+            playIndex(previous)
+        } else {
+            player.seekTo(0)
+        }
+    }
+
+    fun togglePlayback() {
+        when {
+            playback.isPlaying -> player.pause()
+            playback.isPaused -> player.resume()
+            playback.song != null -> playback.song?.let { playSong(it, queue) }
+        }
+    }
+
+    LaunchedEffect(playback.status) {
+        if (playback.status == PlaybackState.Status.ENDED) {
+            requestNext(manual = false)
+        }
+    }
+
+    LaunchedEffect(playback.song?.id) {
+        val song = playback.song
+        lyrics = null
+        lyricsLoading = song != null
+
+        if (song != null) {
+            lyrics = lyricsService.load(song, playback.durationMs).getOrNull()
+        }
+
+        lyricsLoading = false
+    }
+
+    LaunchedEffect(playback.song?.id) {
+        val song = playback.song ?: return@LaunchedEffect
+        recommendations = persistentListOf()
+        refreshRecommendations(song)
+    }
+
+    // Warm the radio pool before the current queue runs dry so the next
+    // track can start without waiting for network round-trips.
+    LaunchedEffect(autoplay, queueIndex, queue.size) {
+        if (!autoplay || queue.isEmpty()) return@LaunchedEffect
+        if (queueIndex >= queue.size - 3) {
+            refreshRecommendations(playback.song ?: queue.getOrNull(queueIndex))
+        }
+    }
+
+    val mpris = remember { MprisService(player) }
+
+    SideEffect {
+        mpris.controls = MprisControls(
+            canNext = queueIndex + 1 in queue.indices || autoplay,
+            canPrevious = queueIndex - 1 in queue.indices ||
+                queueIndex > 0 ||
+                playback.song != null,
+            play = ::togglePlayback,
+            pause = player::pause,
+            toggle = ::togglePlayback,
+            stop = player::stop,
+            next = { requestNext(manual = true) },
+            previous = ::playPrevious,
+            seek = player::seekTo,
+            raise = ::raiseWindow,
+            quit = onExit
+        )
+    }
+
+    DisposableEffect(mpris) {
+        val result = mpris.start()
+        val job = scope.launch { mprisReady = result.await() }
+        onDispose {
+            job.cancel()
+            mpris.close()
+        }
+    }
+
+    MaterialTheme(colorScheme = theme.colorScheme()) {
+        Surface(modifier = modifier.fillMaxSize(), color = theme.background) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Header(
+                        theme = theme,
+                        mprisReady = mprisReady,
+                        sidebarVisible = sidebarVisible,
+                        onToggleSidebar = { sidebarVisible = !sidebarVisible },
+                        onSelectTheme = ::selectTheme
+                    )
+
+                    SearchRow(
+                        query = query,
+                        onQueryChange = { query = it },
+                        search = { search() },
+                        searching = searching
+                    )
+
+                    error?.let {
+                        Text(
+                            text = it,
+                            color = theme.error,
+                            modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp)
+                        )
+                    }
+
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        when {
+                            searching -> Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(color = theme.accent)
+                            }
+
+                            songs.isNotEmpty() -> SongList(
+                                theme = theme,
+                                songs = songs,
+                                currentSongId = playback.song?.id,
+                                resolvingId = resolvingId,
+                                onPlay = { playSong(it, songs) },
+                                onAdd = ::addToQueue,
+                                onRadio = ::startRadio
+                            )
+
+                            else -> EmptyState(
+                                theme = theme,
+                                searchPerformed = searchPerformed,
+                                queue = queue,
+                                onSuggestion = { search(it) },
+                                onResumeQueue = { playIndex(0) }
+                            )
+                        }
+                    }
+
+                    PlayerBar(
+                        theme = theme,
+                        playback = playback,
+                        volume = volume,
+                        onVolumeChange = { volume = it },
+                        onToggle = ::togglePlayback,
+                        onNext = { requestNext(manual = true) },
+                        onPrevious = ::playPrevious,
+                        onStop = player::stop,
+                        onSeek = player::seekTo
+                    )
+                }
+
+                AnimatedVisibility(
+                    visible = sidebarVisible,
+                    enter = fadeIn() + expandHorizontally(),
+                    exit = fadeOut() + shrinkHorizontally()
+                ) {
+                    NowPlayingSidebar(
+                        theme = theme,
+                        playback = playback,
+                        queue = queue,
+                        queueIndex = queueIndex,
+                        recommendations = recommendations,
+                        recommendationsLoading = loadingRecommendations,
+                        startingRadio = startingRadio,
+                        lyrics = lyrics,
+                        lyricsLoading = lyricsLoading,
+                        autoplay = autoplay,
+                        onToggleAutoplay = { autoplay = !autoplay },
+                        onPlayQueueItem = ::playIndex,
+                        onPlayRecommendation = ::appendAndPlay,
+                        onAddToQueue = ::addToQueue,
+                        onStartRadio = {
+                            (playback.song ?: queue.getOrNull(queueIndex))?.let(::startRadio)
+                        },
+                        onRefreshRecommendations = { refreshRecommendations() }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Header(
+    theme: StylusTheme,
+    mprisReady: Boolean,
+    sidebarVisible: Boolean,
+    onToggleSidebar: () -> Unit,
+    onSelectTheme: (StylusTheme) -> Unit
+) {
+    var themeMenuExpanded by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 28.dp, vertical = 18.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(
+                    Brush.linearGradient(
+                        listOf(theme.accent, theme.accent.copy(alpha = 0.35f))
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Album,
+                contentDescription = null,
+                tint = theme.background
+            )
+        }
+
+        Spacer(Modifier.width(12.dp))
+
+        Column {
+            Text(
+                text = "Stylus",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = theme.onSurface
+            )
+            Text(
+                text = "Personal music player",
+                fontSize = 12.sp,
+                color = theme.muted
+            )
+        }
+
+        Spacer(Modifier.weight(1f))
+
+        if (mprisReady) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFF81C995))
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(text = "MPRIS", color = theme.muted, fontSize = 11.sp)
+            Spacer(Modifier.width(18.dp))
+        }
+
+        Box {
+            IconButton(onClick = { themeMenuExpanded = true }) {
+                Icon(
+                    imageVector = Icons.Rounded.Palette,
+                    contentDescription = "Choose theme",
+                    tint = theme.muted
+                )
+            }
+            DropdownMenu(
+                expanded = themeMenuExpanded,
+                onDismissRequest = { themeMenuExpanded = false }
+            ) {
+                StylusTheme.entries.forEach { entry ->
+                    DropdownMenuItem(
+                        text = { Text(entry.label) },
+                        onClick = {
+                            onSelectTheme(entry)
+                            themeMenuExpanded = false
+                        },
+                        leadingIcon = {
+                            Box(
+                                modifier = Modifier
+                                    .size(14.dp)
+                                    .clip(CircleShape)
+                                    .background(entry.accent)
+                            )
+                        },
+                        trailingIcon = if (entry == theme) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    tint = theme.accent
+                                )
+                            }
+                        } else {
+                            null
+                        }
+                    )
+                }
+            }
+        }
+
+        IconButton(onClick = onToggleSidebar) {
+            Icon(
+                imageVector = if (sidebarVisible) Icons.Rounded.Close else Icons.Rounded.QueueMusic,
+                contentDescription = if (sidebarVisible) "Hide now playing" else "Show now playing",
+                tint = theme.muted
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchRow(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    search: () -> Unit,
+    searching: Boolean
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 28.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = Modifier
+                .weight(1f)
+                .onPreviewKeyEvent { event ->
+                    if (event.key == Key.Enter && event.type == KeyEventType.KeyDown) {
+                        search()
+                        true
+                    } else {
+                        false
+                    }
+                },
+            singleLine = true,
+            label = { Text("Search YouTube Music") },
+            leadingIcon = {
+                Icon(Icons.Rounded.Search, contentDescription = null)
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { search() })
+        )
+
+        Spacer(Modifier.width(12.dp))
+
+        Button(
+            onClick = search,
+            enabled = !searching && query.isNotBlank()
+        ) {
+            Text("Search")
+        }
+    }
+}
+
+@Composable
+private fun EmptyState(
+    theme: StylusTheme,
+    searchPerformed: Boolean,
+    queue: ImmutableList<Song>,
+    onSuggestion: (String) -> Unit,
+    onResumeQueue: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(92.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(theme.accent.copy(alpha = 0.3f), theme.panelRaised)
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = if (searchPerformed) Icons.Rounded.Search else Icons.Rounded.MusicNote,
+                contentDescription = null,
+                tint = theme.accent,
+                modifier = Modifier.size(40.dp)
+            )
+        }
+
+        Spacer(Modifier.height(18.dp))
+
+        Text(
+            text = if (searchPerformed) "No songs found" else "Find your next favorite",
+            fontSize = 22.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = theme.onSurface
+        )
+
+        Spacer(Modifier.height(6.dp))
+
+        Text(
+            text = if (searchPerformed) {
+                "Try a different search, or pick one of these."
+            } else {
+                "Search YouTube Music, or continue from your saved queue."
+            },
+            color = theme.muted,
+            fontSize = 13.sp
+        )
+
+        Spacer(Modifier.height(18.dp))
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            suggestionQueries.forEach { suggestion ->
+                SuggestionChip(
+                    onClick = { onSuggestion(suggestion) },
+                    label = { Text(suggestion, fontSize = 12.sp) }
+                )
+            }
+        }
+
+        if (queue.isNotEmpty()) {
+            Spacer(Modifier.height(18.dp))
+            OutlinedButton(onClick = onResumeQueue) {
+                Text("Resume queue (${queue.size})")
+            }
+        }
+    }
+}
+
+@Composable
+private fun SongList(
+    theme: StylusTheme,
+    songs: ImmutableList<Song>,
+    currentSongId: String?,
+    resolvingId: String?,
+    onPlay: (Song) -> Unit,
+    onAdd: (Song) -> Unit,
+    onRadio: (Song) -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 28.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        items(songs, key = Song::id) { song ->
+            SongRow(
+                theme = theme,
+                song = song,
+                isCurrent = song.id == currentSongId,
+                isResolving = song.id == resolvingId,
+                onPlay = onPlay,
+                onAdd = onAdd,
+                onRadio = onRadio
+            )
+        }
+    }
+}
+
+@Composable
+private fun SongRow(
+    theme: StylusTheme,
+    song: Song,
+    isCurrent: Boolean,
+    isResolving: Boolean,
+    onPlay: (Song) -> Unit,
+    onAdd: (Song) -> Unit,
+    onRadio: (Song) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (isCurrent) theme.panelRaised else theme.panel)
+            .clickable { onPlay(song) }
+            .padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Artwork(
+            song = song,
+            theme = theme,
+            modifier = Modifier.size(50.dp),
+            cornerRadius = 9.dp
+        )
+
+        Spacer(Modifier.width(12.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isCurrent) {
+                    Icon(
+                        imageVector = Icons.Rounded.GraphicEq,
+                        contentDescription = "Playing",
+                        tint = theme.accent,
+                        modifier = Modifier
+                            .size(16.dp)
+                            .padding(end = 4.dp)
+                    )
+                }
+                Text(
+                    text = song.title,
+                    color = if (isCurrent) theme.accent else theme.onSurface,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(Modifier.height(2.dp))
+
+            Text(
+                text = listOfNotNull(song.artistsText, song.albumTitle)
+                    .distinct()
+                    .joinToString("  •  ")
+                    .ifBlank { "Unknown artist" },
+                color = theme.muted,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        if (song.explicit) {
+            Text(
+                text = "E",
+                color = theme.muted,
+                fontSize = 10.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(theme.panelRaised)
+                    .padding(horizontal = 4.dp, vertical = 1.dp)
+            )
+            Spacer(Modifier.width(10.dp))
+        }
+
+        Text(
+            text = song.durationText ?: "--:--",
+            color = theme.muted,
+            fontSize = 12.sp
+        )
+
+        IconButton(
+            onClick = { onRadio(song) },
+            modifier = Modifier.size(36.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Radio,
+                contentDescription = "Start radio from ${song.title}",
+                tint = theme.muted
+            )
+        }
+
+        IconButton(
+            onClick = { onAdd(song) },
+            modifier = Modifier.size(36.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Add,
+                contentDescription = "Add ${song.title} to queue",
+                tint = theme.muted
+            )
+        }
+
+        if (isResolving) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                strokeWidth = 2.dp,
+                color = theme.accent
+            )
+        } else {
+            IconButton(onClick = { onPlay(song) }) {
+                Icon(
+                    imageVector = Icons.Rounded.PlayArrow,
+                    contentDescription = "Play ${song.title}",
+                    tint = if (isCurrent) theme.accent else theme.onSurface
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerBar(
+    theme: StylusTheme,
+    playback: PlaybackState,
+    volume: Float,
+    onVolumeChange: (Float) -> Unit,
+    onToggle: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onStop: () -> Unit,
+    onSeek: (Long) -> Unit
+) {
+    val song = playback.song
+    val durationMs = playback.durationMs?.coerceAtLeast(1)
+    var draggedPosition by remember { mutableStateOf<Float?>(null) }
+    val sliderPosition = draggedPosition ?: playback.positionMs.toFloat()
+    val sliderMax = (durationMs ?: 1).toFloat()
+
+    Surface(color = theme.panel) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 28.dp, vertical = 12.dp)
+        ) {
+            Slider(
+                value = sliderPosition.coerceIn(0f, sliderMax),
+                onValueChange = { draggedPosition = it },
+                onValueChangeFinished = {
+                    draggedPosition?.let { onSeek(it.toLong()) }
+                    draggedPosition = null
+                },
+                valueRange = 0f..sliderMax,
+                enabled = song != null && playback.status != PlaybackState.Status.ERROR
+            )
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Artwork(
+                    song = song,
+                    theme = theme,
+                    modifier = Modifier.size(46.dp),
+                    cornerRadius = 8.dp
+                )
+
+                Spacer(Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = song?.title ?: "Nothing playing",
+                        color = theme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = song?.artistsText
+                            ?: when (playback.status) {
+                                PlaybackState.Status.LOADING -> "Resolving stream…"
+                                PlaybackState.Status.ERROR -> "Playback error"
+                                PlaybackState.Status.ENDED -> "Track finished"
+                                else -> "Choose a song above"
+                            },
+                        color = theme.muted,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Text(
+                    text = "${formatDuration((sliderPosition / 1_000).toLong())} / " +
+                        formatDuration(durationMs?.div(1_000)),
+                    color = theme.muted,
+                    fontSize = 12.sp
+                )
+
+                Spacer(Modifier.width(10.dp))
+
+                IconButton(onClick = onPrevious, enabled = song != null) {
+                    Icon(
+                        imageVector = Icons.Rounded.SkipPrevious,
+                        contentDescription = "Previous",
+                        tint = theme.onSurface
+                    )
+                }
+
+                IconButton(
+                    onClick = onToggle,
+                    enabled = playback.isPlaying || playback.isPaused || playback.song != null,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(theme.accent)
+                ) {
+                    Icon(
+                        imageVector = if (playback.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        contentDescription = if (playback.isPlaying) "Pause" else "Play",
+                        tint = theme.background
+                    )
+                }
+
+                IconButton(onClick = onNext, enabled = song != null) {
+                    Icon(
+                        imageVector = Icons.Rounded.SkipNext,
+                        contentDescription = "Next",
+                        tint = theme.onSurface
+                    )
+                }
+
+                IconButton(onClick = onStop, enabled = song != null) {
+                    Icon(
+                        imageVector = Icons.Rounded.Stop,
+                        contentDescription = "Stop",
+                        tint = theme.muted
+                    )
+                }
+
+                Spacer(Modifier.width(4.dp))
+
+                IconButton(
+                    onClick = { onVolumeChange(if (volume > 0f) 0f else 1f) }
+                ) {
+                    Icon(
+                        imageVector = if (volume > 0f) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
+                        contentDescription = if (volume > 0f) "Mute" else "Unmute",
+                        tint = theme.muted
+                    )
+                }
+
+                Slider(
+                    value = volume,
+                    onValueChange = onVolumeChange,
+                    modifier = Modifier.width(90.dp),
+                    valueRange = 0f..1f
+                )
+            }
+
+            playback.error?.let {
+                Text(
+                    text = it,
+                    color = theme.error,
+                    fontSize = 11.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+internal fun raiseWindow() {
+    java.awt.Window.getWindows()
+        .filterIsInstance<java.awt.Frame>()
+        .firstOrNull { it.isVisible }
+        ?.let { window ->
+            window.isAlwaysOnTop = true
+            window.toFront()
+            window.requestFocus()
+            window.isAlwaysOnTop = false
+        }
+}

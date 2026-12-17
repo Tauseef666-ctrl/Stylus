@@ -18,25 +18,47 @@ upstream copyright notices and GPL-3.0 licensing remain in place.
 
 | Platform | Artifact | Status |
 | --- | --- | --- |
-| Android | APK (arm64-v8a, x86_64) | Working, same feature set as upstream |
-| Linux x86_64 | `.tar.gz` and `.deb` | Early port: search, playback, bundled tools |
-| Windows x86_64 | `.zip` and `.msi` | Early port: builds in CI, needs manual testing |
+| Android | APK (arm64-v8a, x86_64) | Upstream features + smart radio autoplay |
+| Linux x86_64 | `.tar.gz` and `.deb` | Search, playback, smart radio, lyrics, themes |
+| Windows x86_64 | `.zip` and `.msi` | Same desktop build; needs manual testing |
 | Web / WASM | — | Planned |
 
-The desktop app is an early port. Android remains the most complete client.
-The current desktop build supports:
+### Smart radio autoplay
 
-- YouTube Music search
+All three platforms share the same smart radio engine (`shared/radio`). It
+keeps the music going when a queue or playlist ends and builds a varied mix
+instead of repeating the same seed:
+
+- blends related tracks from the current track and the last few played tracks
+- boosts same-artist, same-album and similar-length tracks while enforcing an
+  artist cooldown so the mix does not get stuck on one artist
+- avoids repeating tracks, and treats different uploads of the same song as
+  duplicates
+- filters low-quality lyric/karaoke uploads and occasionally surfaces a
+  discovery pick from deeper in the pool
+- works from local Android songs too (the seed is matched against YouTube
+  Music)
+
+On desktop, use the radio button on any search result or **Start fresh radio
+mix** in the sidebar. On Android, it powers **Start radio** and the
+**Smart radio autoplay** setting (on by default).
+
+### Desktop
+
+The desktop app supports:
+
+- YouTube Music search, queue management and persistent playback settings
+- Smart radio autoplay and "Made for you" recommendations
+- Synced LRCLIB lyrics with line highlighting and auto-scroll
+- Five themes (Midnight, Amber, Ocean, Rose, Graphite)
 - Stream resolution through yt-dlp (with Deno for JavaScript challenges)
 - Playback through FFmpeg and Java Sound
 - Optional cookies for age-restricted or bot-checked requests
 - MPRIS2 media controls on Linux: play, pause, stop, next/previous, seek,
   volume and track metadata in the desktop media widget and lock screen
-- Search results form the play queue, so MPRIS next/previous work while the
-  window is in the background
 
-Queue management, playlists, lyrics, offline cache, Windows media keys and
-settings are still on the [roadmap](./todo.txt).
+Playlists, offline cache, local library and Windows media keys are still on the
+[roadmap](./todo.txt).
 
 ## Installation
 
@@ -187,8 +209,9 @@ bundle smoke test.
 app/                 Android application (upstream)
 core/, compose/, providers/   upstream Android/shared modules
 shared/core/         cross-platform models and utilities
-shared/network/      search and stream resolution
+shared/network/      search, stream resolution and lyrics
 shared/player/       playback engine abstraction + FFmpeg engine
+shared/radio/        smart radio engine shared by Android and desktop
 desktopApp/          Compose Desktop application
 scripts/             helper-binary download scripts
 ```

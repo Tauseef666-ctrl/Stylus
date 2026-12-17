@@ -1,7 +1,7 @@
 Stylus Cross-Platform Port - MASTER TODO
 ========================================
 Started: 2026-12-03
-Last updated: 2026-12-10
+Last updated: 2026-12-17
 Goal: one Kotlin codebase -> Android app, Linux app, Windows app (web/wasm later),
 with shared releases published from GitHub tags.
 
@@ -30,7 +30,8 @@ Rebrand to Stylus
 [x] Version reset to 1.0.0; release versionName no longer has -RELEASE.
 [x] Upstream attribution restored (bartoostveen/ViTune, 25huizengek1/ViTune).
 [x] Renamed GitHub repo ViTune -> Stylus; origin now Tauseef666-ctrl/Stylus.
-[ ] Push the rebrand commit and confirm CI (shared, Android, Linux, Windows).
+[x] Push the rebrand commit to origin (Windows CI retry fix pushed as b03a3be7).
+[ ] Confirm Windows CI run after retry/mirror fix.
 [ ] Tag v1.0.0 once the release signing decision is settled.
 
 [x] GitHub Actions CI: shared tests, Android debug APK, Linux bundle smoke test
@@ -81,6 +82,8 @@ Local toolchain (temporary; safe to delete when builds are verified)
       shared/network    [x] created: InnertubeMusicService (search/stream resolve),
                         YtDlp sidecar fallback
       shared/player     [x] created: PlayerEngine API + FFmpeg/Java Sound engine
+      shared/radio      [x] created: SmartRadio + RadioSession (shared by
+                        Android and desktop), unit tests
       shared/ui         [ ] not started (UI currently lives in desktopApp)
       androidApp        [ ] current module is still `app` (rename pending)
       desktopApp        [x] created: Compose Desktop window, search + player bar
@@ -233,8 +236,27 @@ Local toolchain (temporary; safe to delete when builds are verified)
 [x] Commit sprint steps on port/cross-platform and push to fork origin
     (rebrand commit is next; feature work follows).
 
+Personal features (Android + Linux + Windows)
+---------------------------------------------
+[x] Shared smart radio engine: multi-seed candidate blending, artist
+    cooldown, duplicate-upload detection, discovery picks, quality filter.
+[x] Desktop: endless smart radio autoplay, radio button per song, sidebar
+    radio mix, LRCLIB synced lyrics, five themes, persistent settings/queue.
+[x] Android: smart radio autoplay when a queue ends, Start radio continues
+    through the shared engine, smart radio setting, local-song radio seeding.
+[x] Radio CLI verification on desktop (--radio=<query>) and shared unit tests.
+[ ] Android personal layout/theme persistence and extra customisation.
+[ ] Desktop playlists, offline cache, local library.
+[ ] Windows manual verification of desktop build and media keys.
+[ ] Tag v1.0.0 and verify release artifacts.
+
 Notes / decisions log
----------------------
+--------------------
+- 2026-12-17: Added shared/radio module. RadioSession blends automix results
+  from the current and last three seeds, ranks by artist/album/duration/rank
+  with artist cooldown and low-quality upload penalties, and refills lazily.
+  Desktop uses it for autoplay + recommendations; Android uses it when radio
+  is active or when Smart radio autoplay is enabled and the queue runs low.
 - 2026-12-03: Waydroid was evaluated as the quick way to run the unmodified APK,
   but the chosen direction is a real KMP port per user request.
 - Upstream remote is bartoostveen/ViTune; fork is Tauseef666-ctrl/Stylus.

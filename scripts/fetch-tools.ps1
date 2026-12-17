@@ -3,13 +3,26 @@
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/fetch-tools.ps1 [-Destination <dir>]
 
 param(
-    [string]$Destination = "desktopApp/build/compose/binaries/main/app/Stylus/lib/app/tools",
+    [string]$Destination = "",
     [string]$YtDlpVersion = "2026.11.23",
     [string]$DenoVersion = "v2.9.8",
     [string]$FfmpegUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
 )
 
 $ErrorActionPreference = "Stop"
+
+if (-not $Destination) {
+    # jpackage on Windows puts the app jars under `app/` while Linux uses
+    # `lib/app/`. Pick whichever layout createDistributable produced.
+    $appRoot = "desktopApp/build/compose/binaries/main/app/Stylus"
+    $Destination = if (Test-Path (Join-Path $appRoot "app")) {
+        Join-Path $appRoot "app/tools"
+    } elseif (Test-Path (Join-Path $appRoot "lib/app")) {
+        Join-Path $appRoot "lib/app/tools"
+    } else {
+        Join-Path $appRoot "tools"
+    }
+}
 
 function Invoke-DownloadWithRetry {
     param(

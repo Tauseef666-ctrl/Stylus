@@ -240,7 +240,7 @@ class FfmpegPlayerEngine(
 
         mutableState.update {
             it.copy(
-                status = PlaybackState.Status.STOPPED,
+                status = PlaybackState.Status.ENDED,
                 positionMs = position,
                 error = null
             )

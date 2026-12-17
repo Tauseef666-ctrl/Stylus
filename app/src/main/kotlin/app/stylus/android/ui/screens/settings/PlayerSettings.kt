@@ -44,6 +44,13 @@ fun PlayerSettings() = with(PlayerPreferences) {
                 onCheckedChange = { persistentQueue = it }
             )
 
+            SwitchSettingsEntry(
+                title = stringResource(R.string.radio_autoplay),
+                text = stringResource(R.string.radio_autoplay_description),
+                isChecked = radioAutoplay,
+                onCheckedChange = { radioAutoplay = it }
+            )
+
             if (isAtLeastAndroid6) SwitchSettingsEntry(
                 title = stringResource(R.string.resume_playback),
                 text = stringResource(R.string.resume_playback_description),

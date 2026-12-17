@@ -39,6 +39,7 @@ val desktopOnly = (desktopOnlyProperty != null && desktopOnlyProperty != "false"
 include(":shared:core")
 include(":shared:network")
 include(":shared:player")
+include(":shared:radio")
 include(":desktopApp")
 include(":ktor-client-brotli")
 include(":providers:common")
