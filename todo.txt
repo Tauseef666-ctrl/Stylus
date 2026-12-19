@@ -263,16 +263,28 @@ Personal features (Android + Linux + Windows)
     cookies.txt because YouTube rejects unauthenticated direct streams.
 [ ] Windows media keys / SMTC (system tray controls are done).
 [ ] Windows manual verification of desktop build and media keys.
-[ ] Tag v1.0.0 and verify release artifacts.
+[x] Tag v1.0.0 and verify release artifacts: GitHub release published with
+    signed universal Android APK (34.3 MB), Linux .deb/tar.gz, Windows
+    .msi/.zip and SHA256SUMS. Release APK signature verified with apksigner.
+    Added desktop screenshots under docs/screenshots.
 
 Notes / decisions log
 --------------------
-The `STYLUS_KEYSTORE_*` secrets are configured on Tauseef666-ctrl/Stylus;
+- 2026-12-19: Release workflow run 50459867590 passed all jobs and published
+  GitHub release v1.0.0 with signed Android APK (34.3 MB), Linux tar.gz/deb,
+  Windows zip/MSI and SHA256SUMS. Release APK signature verified with
+  apksigner. Tag v1.0.0 was moved from the upstream commit to Stylus; no
+  GitHub release existed before.
+- 2026-12-19: CI intermittently failed resolving the foojay settings plugin
+  from the Gradle Plugin Portal (runs 50458724336 and 50459777058). Removed
+  it from settings.gradle.kts because auto-download is already disabled and
+  CI/local supply JDK 25, and flattened pluginManagement repositories.
+- 2026-12-19: The `STYLUS_KEYSTORE_*` secrets are configured on Tauseef666-ctrl/Stylus;
 a local copy of the Android signing keystore/password lives outside the repo
-under `~/.config/stylus/android-signing` (back it up). Local
-`:app:assembleRelease` produced a 36 MB signed universal APK verified with
-`apksigner`; CI run 50459067941 passed shared tests, Android debug APK, Linux
-and Windows desktop bundles.
+  under `~/.config/stylus/android-signing` (back it up). Local
+  `:app:assembleRelease` produced a 36 MB signed universal APK verified with
+  `apksigner`; CI run 50459067941 passed shared tests, Android debug APK, Linux
+  and Windows desktop bundles.
 - 2026-12-19: Desktop system tray added with AWT SystemTray: play/pause,
   next/previous, show window, quit and double-click restore. Window close
   hides to tray when a tray is available; falls back to exit otherwise.

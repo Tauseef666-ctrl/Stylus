@@ -14,6 +14,14 @@ library and adds a shared Kotlin layer plus a Compose Desktop application for
 Linux and Windows. Stylus is not affiliated with the upstream project; all
 upstream copyright notices and GPL-3.0 licensing remain in place.
 
+## Desktop preview
+
+| Local library | Playing with queue + lyrics |
+| --- | --- |
+| ![Local library](docs/screenshots/desktop-library.png) | ![Playing](docs/screenshots/desktop-playing.png) |
+| **Playlists** | **Search** |
+| ![Playlists](docs/screenshots/desktop-playlists.png) | ![Search](docs/screenshots/desktop-search.png) |
+
 ## Platform status
 
 | Platform | Artifact | Status |
