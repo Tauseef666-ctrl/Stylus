@@ -1,5 +1,11 @@
 package app.stylus.desktop
 
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -26,15 +32,30 @@ fun main(args: Array<String>) {
 private fun startGui(smokeTest: Boolean) {
     application {
         val windowState = rememberWindowState(width = 1180.dp, height = 800.dp)
+        val windowRef = remember { mutableStateOf<ComposeWindow?>(null) }
+        var trayAvailable by remember { mutableStateOf(false) }
 
         Window(
-            onCloseRequest = ::exitApplication,
+            onCloseRequest = {
+                if (trayAvailable) {
+                    windowRef.value?.isVisible = false
+                } else {
+                    exitApplication()
+                }
+            },
             state = windowState,
             title = "Stylus"
         ) {
+            SideEffect { windowRef.value = window }
+
             StylusApp(
                 smokeTest = smokeTest,
-                onExit = ::exitApplication
+                onExit = ::exitApplication,
+                onTrayAvailability = { trayAvailable = it },
+                onShowWindow = {
+                    window.isVisible = true
+                    window.toFront()
+                }
             )
         }
     }

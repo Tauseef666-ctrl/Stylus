@@ -62,9 +62,10 @@ The desktop app supports:
 - Optional cookies for age-restricted or bot-checked requests
 - MPRIS2 media controls on Linux: play, pause, stop, next/previous, seek,
   volume and track metadata in the desktop media widget and lock screen
+- System tray controls on Linux and Windows: play/pause, next/previous, show
+  the window and quit; closing the window keeps Stylus running in the tray
 
-Windows media-key/SMTC integration and the tray mini-player are still on the
-[roadmap](./todo.txt).
+Windows media-key/SMTC integration is still on the [roadmap](./todo.txt).
 
 ### Android customization
 

@@ -152,7 +152,8 @@ Local toolchain (temporary; safe to delete when builds are verified)
     Play/Pause/Stop/Next/Previous/Seek/SetPosition/Volume, metadata and
     PropertiesChanged/Seeked signals verified on a private D-Bus session.
 [ ] Windows integration: SMTC/media-key adapter (later phase).
-[ ] Tray/mini-player: close-to-tray, play/pause from tray on desktop.
+[x] Tray/mini-player: close-to-tray, play/pause, next/previous, show and quit
+    from the desktop system tray on Linux and Windows.
 
 6. UI migration
 ---------------
@@ -258,12 +259,16 @@ Personal features (Android + Linux + Windows)
     settings/radio; CLI --library-scan --play verified local scan and playback
     (2.9s WAV plays with advancing position). Live --download requires a
     cookies.txt because YouTube rejects unauthenticated direct streams.
-[ ] Windows media keys / SMTC and tray mini-player.
+[ ] Windows media keys / SMTC (system tray controls are done).
 [ ] Windows manual verification of desktop build and media keys.
 [ ] Tag v1.0.0 and verify release artifacts.
 
 Notes / decisions log
 --------------------
+- 2026-12-19: Desktop system tray added with AWT SystemTray: play/pause,
+  next/previous, show window, quit and double-click restore. Window close
+  hides to tray when a tray is available; falls back to exit otherwise.
+  Windows SMTC/media-key integration remains pending.
 - 2026-12-17: Desktop deep-debug fixes: settings clear removed queue/playlist/
   folder keys (no stale values resurrected); local library scanner tolerates
   unreadable folders, invalid paths and symlinked roots; folder removal UI;

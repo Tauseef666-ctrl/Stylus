@@ -118,6 +118,8 @@ private val suggestionQueries = listOf("Lo-fi beats", "Jazz classics", "Synthwav
 fun StylusApp(
     smokeTest: Boolean,
     onExit: () -> Unit,
+    onTrayAvailability: (Boolean) -> Unit = {},
+    onShowWindow: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val service = remember { InnertubeMusicService() }
@@ -551,6 +553,34 @@ fun StylusApp(
         onDispose {
             job.cancel()
             mpris.close()
+        }
+    }
+
+    val currentTrayToggle = rememberUpdatedState { togglePlayback() }
+    val currentTrayNext = rememberUpdatedState { requestNext(manual = true) }
+    val currentTrayPrevious = rememberUpdatedState { playPrevious() }
+    val currentTrayShow = rememberUpdatedState(onShowWindow)
+    val currentTrayQuit = rememberUpdatedState(onExit)
+    val currentTrayAvailability = rememberUpdatedState(onTrayAvailability)
+
+    DisposableEffect(Unit) {
+        val tray = runCatching {
+            installStylusTray(
+                onToggle = { currentTrayToggle.value() },
+                onNext = { currentTrayNext.value() },
+                onPrevious = { currentTrayPrevious.value() },
+                onShow = { currentTrayShow.value() },
+                onQuit = { currentTrayQuit.value() }
+            )
+        }.getOrNull()
+
+        currentTrayAvailability.value(tray != null)
+
+        onDispose {
+            tray?.let { icon ->
+                runCatching { java.awt.SystemTray.getSystemTray().remove(icon) }
+            }
+            currentTrayAvailability.value(false)
         }
     }
 

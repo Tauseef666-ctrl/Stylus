@@ -60,6 +60,7 @@ set and library; the desktop application adds:
 - Bundled-tool download scripts for Linux and Windows
 - Linux MPRIS2 integration: play/pause/stop, next/previous, seek, volume and
   track metadata in desktop media widgets
+- System tray controls on Linux and Windows, with close-to-tray and quit
 - CI for shared tests, Android APK, Linux desktop bundle and Windows desktop
   bundle smoke tests
 - Tag-driven release workflow for Android, Linux and Windows
@@ -74,4 +75,5 @@ Known limitations:
   (bot check); streaming, radio and downloads all benefit from cookies.
 - Windows artifacts pass CI packaging/smoke checks but have not been manually
   verified on a physical Windows machine.
-- Windows media-key/SMTC integration and the tray mini-player are pending.
+- Windows media-key/SMTC integration is pending; the system tray provides
+  play/pause and next/previous controls on Windows.
