@@ -33,7 +33,9 @@ Rebrand to Stylus
 [x] Push the rebrand commit to origin (Windows CI retry fix pushed as b03a3be7).
 [x] Confirm Windows CI run after retry/mirror fix (run 50115858361 passed all
     four jobs, including Windows desktop bundle).
-[ ] Tag v1.0.0 once the release signing decision is settled.
+[x] Android release signing configured through STYLUS_KEYSTORE_* repository
+    secrets (RSA 4096, 10000-day validity); local signed release APK verified
+    with apksigner. Keep a secure backup of the keystore and password.
 
 [x] GitHub Actions CI: shared tests, Android debug APK, Linux bundle smoke test
     (.github/workflows/ci.yml).
@@ -191,9 +193,9 @@ Local toolchain (temporary; safe to delete when builds are verified)
 [x] GitHub Actions: build Linux AppImage/deb and Windows installer.
     (Linux deb + tar.gz and Windows MSI + zip; AppImage still pending.)
 [x] Tag workflow: pushing v* creates GitHub Release with all artifacts + SHA256SUMS.
-[~] Android signing via GitHub Secrets (keystore, alias, passwords).
-    Pipeline support is in place; secrets are not configured yet, so published
-    release APKs are currently unsigned.
+[x] Android signing via GitHub Secrets (keystore, alias, passwords).
+    STYLUS_KEYSTORE_BASE64/PASSWORD/ALIAS configured; signed release APK
+    verified locally. Without secrets CI still emits unsigned APKs.
 [ ] Release notes template + release-drafter config.
 [ ] Changelog: keep fastlane metadata in sync for F-Droid.
 [ ] Optional later: AUR package, Flatpak, Windows code signing, macOS build.
@@ -265,6 +267,12 @@ Personal features (Android + Linux + Windows)
 
 Notes / decisions log
 --------------------
+The `STYLUS_KEYSTORE_*` secrets are configured on Tauseef666-ctrl/Stylus;
+a local copy of the Android signing keystore/password lives outside the repo
+under `~/.config/stylus/android-signing` (back it up). Local
+`:app:assembleRelease` produced a 36 MB signed universal APK verified with
+`apksigner`; CI run 50459067941 passed shared tests, Android debug APK, Linux
+and Windows desktop bundles.
 - 2026-12-19: Desktop system tray added with AWT SystemTray: play/pause,
   next/previous, show window, quit and double-click restore. Window close
   hides to tray when a tray is available; falls back to exit otherwise.
