@@ -14,6 +14,17 @@ library and adds a shared Kotlin layer plus a Compose Desktop application for
 Linux and Windows. Stylus is not affiliated with the upstream project; all
 upstream copyright notices and GPL-3.0 licensing remain in place.
 
+## Latest release
+
+**Stylus 1.0.1** is out now:
+[download for Android, Linux and Windows](https://github.com/Tauseef666-ctrl/Stylus/releases/tag/v1.0.1) ·
+[website](https://tauseef666-ctrl.github.io/Stylus/) ·
+[release notes](RELEASES.md#101--desktop-layout-android-fixes).
+
+This release restores the original ViTune desktop layout, adds the ten-theme set
+plus **Auto (phone)** on Android, applies the Stylus logo everywhere, and fixes
+Android lyrics fetching and playback start.
+
 ## Desktop preview
 
 | Local library | Local playback |
@@ -213,7 +224,7 @@ The APK is written to `app/build/outputs/apk/debug/`.
 
 ## Release process
 
-Push a tag such as `v1.0.0`. The
+Push a tag such as `v1.0.1`. The
 [release workflow](./.github/workflows/release.yml) builds all platforms and
 publishes a GitHub Release containing:
 
@@ -228,8 +239,8 @@ Optional Android signing secrets:
 - `STYLUS_KEYSTORE_PASSWORD`
 - `STYLUS_KEYSTORE_ALIAS`
 
-Version handling: tags drive the version name (`v1.0.0` becomes `1.0.0`) and
-the Android version code (`1.0.0` becomes `10000000`). `ANDROID_VERSION_CODE`
+Version handling: tags drive the version name (`v1.0.1` becomes `1.0.1`) and
+the Android version code (`1.0.1` becomes `10000100`). `ANDROID_VERSION_CODE`
 can still override the code for local experiments.
 
 ## Testing

@@ -20,8 +20,8 @@ artifacts plus `SHA256SUMS`.
 ```bash
 git checkout port/cross-platform
 git pull --ff-only
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 You can also run the workflow manually from the Actions tab and provide a
@@ -40,6 +40,26 @@ Without them the Android artifacts are unsigned. Desktop artifacts are not
 code-signed yet; Windows SmartScreen may show a warning.
 
 ## Version history
+
+### 1.0.1 — desktop layout and Android fixes
+
+- Restored the original ViTune desktop layout: header with theme picker,
+  Search/Library/Playlists tabs, search row, content pane, right-hand
+  now-playing sidebar and bottom player bar with shuffle, repeat and volume.
+- Added Spotify and Crimson plus the Violet, Sunset and Lime presets to the
+  desktop and Android theme pickers (ten themes total).
+- Android **Auto (phone)** theme follows the system light/dark mode and live
+  wallpaper accent, with a red-on-black fallback.
+- Android lyrics: LRCLIB results now require a real title match and blank
+  cached rows are retried instead of blocking later fetches.
+- Android playback: when yt-dlp is blocked, the player falls back to Innertube
+  direct audio URLs. Verified on an emulator: full track playback (past the
+  30-second mark) and full lyrics display.
+- Applied the supplied Stylus logo to Android adaptive/legacy/round/monochrome
+  icons, TV banner, Play Store/Fastlane icon, desktop PNG/ICO/SVG, tray icon
+  and README.
+- Refreshed the desktop screenshots and documentation; CI is green on Android,
+  Linux and Windows.
 
 ### 1.0.0 — first Stylus release
 
