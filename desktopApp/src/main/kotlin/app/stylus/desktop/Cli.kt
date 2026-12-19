@@ -2,6 +2,8 @@
 
 package app.stylus.desktop
 
+import app.stylus.desktop.library.LocalLibrary
+import app.stylus.desktop.library.OfflineCache
 import app.stylus.desktop.mpris.MprisControls
 import app.stylus.desktop.mpris.MprisService
 import app.stylus.desktop.radio.DesktopRadio
@@ -11,6 +13,7 @@ import app.stylus.shared.network.YtDlp
 import app.stylus.shared.player.FfmpegPlayerEngine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import java.nio.file.Files
 import kotlin.system.exitProcess
 
 internal fun handleSearch(args: Array<String>): Boolean {
@@ -81,6 +84,59 @@ internal fun handleResolve(args: Array<String>): Boolean {
         val stream = InnertubeMusicService().resolveAudioStream(videoId).getOrThrow()
         println("RESOLVE_OK ${stream.mimeType.orEmpty()} ${stream.bitrate ?: 0} ${stream.url.length}")
         if (args.contains("--print-url")) println(stream.url)
+    }
+    return true
+}
+
+internal fun handleLibraryScan(args: Array<String>): Boolean {
+    val folder = argValue(args, "--library-scan") ?: return false
+
+    runCli {
+        val songs = LocalLibrary.scan(listOf(folder))
+        println("LIBRARY_OK ${songs.size}")
+        songs.take(10).forEach {
+            println("${it.id}\t${it.title}\t${it.artistsText.orEmpty()}")
+        }
+
+        if (args.contains("--play") && songs.isNotEmpty()) {
+            val song = songs.first()
+            val stream = LocalLibrary.streamFor(song) ?: error("Local stream missing for ${song.title}")
+            val player = FfmpegPlayerEngine()
+            try {
+                player.play(stream, song)
+                delay(1_500)
+                val state = player.state.value
+                println("LIBRARY_PLAY ${state.status} ${state.positionMs}ms ${state.error.orEmpty()}")
+            } finally {
+                player.release()
+            }
+        }
+    }
+    return true
+}
+
+internal fun handleDownload(args: Array<String>): Boolean {
+    val query = argValue(args, "--download") ?: return false
+
+    runCli {
+        val service = InnertubeMusicService()
+        val song = service.searchSongs(query).getOrThrow().firstOrNull()
+            ?: error("No song found for $query")
+        val stream = service.resolveAudioStream(song.id).getOrThrow()
+        val cache = OfflineCache()
+        val file = cache.download(song.id, stream)
+        println("CACHE_OK ${song.id} ${file.toAbsolutePath()} ${Files.size(file)}")
+
+        val playbackStream = cache.streamFor(song) ?: error("Cached stream missing")
+        val player = FfmpegPlayerEngine()
+        try {
+            player.play(playbackStream, song)
+            delay(2_500)
+            val state = player.state.value
+            println("CACHE_PLAY ${state.status} ${state.positionMs}ms ${state.error.orEmpty()}")
+        } finally {
+            player.release()
+        }
     }
     return true
 }

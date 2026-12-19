@@ -35,6 +35,11 @@ data class ColorPalette(
 ) : Parcelable
 
 private val defaultAccentColor = Color(0xff3e44ce).hsl
+private val midnightAccentColor = Color(0xff8ab4f8).hsl
+private val amberAccentColor = Color(0xffe7be63).hsl
+private val oceanAccentColor = Color(0xff5fd3c4).hsl
+private val roseAccentColor = Color(0xfff08ca8).hsl
+private val graphiteAccentColor = Color(0xffd7dce3).hsl
 
 val defaultLightPalette = ColorPalette(
     background0 = Color(0xfffdfdfe),
@@ -171,6 +176,12 @@ fun accentColorOf(
         ?: defaultAccentColor
 
     ColorSource.MaterialYou -> materialAccentColor?.hsl ?: defaultAccentColor
+
+    ColorSource.Midnight -> midnightAccentColor
+    ColorSource.Amber -> amberAccentColor
+    ColorSource.Ocean -> oceanAccentColor
+    ColorSource.Rose -> roseAccentColor
+    ColorSource.Graphite -> graphiteAccentColor
 }
 
 fun dynamicAccentColorOf(

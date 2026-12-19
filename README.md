@@ -18,8 +18,8 @@ upstream copyright notices and GPL-3.0 licensing remain in place.
 
 | Platform | Artifact | Status |
 | --- | --- | --- |
-| Android | APK (arm64-v8a, x86_64) | Upstream features + smart radio autoplay |
-| Linux x86_64 | `.tar.gz` and `.deb` | Search, playback, smart radio, lyrics, themes |
+| Android | APK (arm64-v8a, x86_64) | Upstream features, smart radio autoplay, Stylus themes |
+| Linux x86_64 | `.tar.gz` and `.deb` | Search, libraries, playlists, offline cache, radio, lyrics, themes |
 | Windows x86_64 | `.zip` and `.msi` | Same desktop build; needs manual testing |
 | Web / WASM | — | Planned |
 
@@ -49,6 +49,12 @@ The desktop app supports:
 
 - YouTube Music search, queue management and persistent playback settings
 - Smart radio autoplay and "Made for you" recommendations
+- Local library: add music folders and scan MP3, M4A, AAC, FLAC, WAV, OGG,
+  OPUS, WEBM and WMA files; local tracks can seed smart radio too
+- Playlists: create/delete playlists, add tracks from search or local library,
+  play a playlist and remove tracks
+- Offline cache: download songs to the local cache and play them from disk
+  next time (shown with a saved icon in track lists)
 - Synced LRCLIB lyrics with line highlighting and auto-scroll
 - Five themes (Midnight, Amber, Ocean, Rose, Graphite)
 - Stream resolution through yt-dlp (with Deno for JavaScript challenges)
@@ -57,8 +63,17 @@ The desktop app supports:
 - MPRIS2 media controls on Linux: play, pause, stop, next/previous, seek,
   volume and track metadata in the desktop media widget and lock screen
 
-Playlists, offline cache, local library and Windows media keys are still on the
+Windows media-key/SMTC integration and the tray mini-player are still on the
 [roadmap](./todo.txt).
+
+### Android customization
+
+Upstream appearance, layout and player options are all preserved: Material You
+and dynamic color, light/dark/AMOLED modes, fonts, thumbnail roundness, hideable
+home/settings tabs, player layouts, seek bar styles, lyrics options and more.
+Stylus adds five hand-picked theme presets (Midnight, Amber, Ocean, Rose,
+Graphite) to **Settings → Appearance → Accent color source**, matching the
+desktop themes.
 
 ## Installation
 

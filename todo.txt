@@ -31,7 +31,8 @@ Rebrand to Stylus
 [x] Upstream attribution restored (bartoostveen/ViTune, 25huizengek1/ViTune).
 [x] Renamed GitHub repo ViTune -> Stylus; origin now Tauseef666-ctrl/Stylus.
 [x] Push the rebrand commit to origin (Windows CI retry fix pushed as b03a3be7).
-[ ] Confirm Windows CI run after retry/mirror fix.
+[x] Confirm Windows CI run after retry/mirror fix (run 50115858361 passed all
+    four jobs, including Windows desktop bundle).
 [ ] Tag v1.0.0 once the release signing decision is settled.
 
 [x] GitHub Actions CI: shared tests, Android debug APK, Linux bundle smoke test
@@ -245,13 +246,38 @@ Personal features (Android + Linux + Windows)
 [x] Android: smart radio autoplay when a queue ends, Start radio continues
     through the shared engine, smart radio setting, local-song radio seeding.
 [x] Radio CLI verification on desktop (--radio=<query>) and shared unit tests.
-[ ] Android personal layout/theme persistence and extra customisation.
-[ ] Desktop playlists, offline cache, local library.
+[x] Android customisation: five Stylus theme presets (Midnight, Amber, Ocean,
+    Rose, Graphite) in Appearance alongside upstream Material You/dynamic
+    themes, persisted layout/player/tab options.
+[x] Desktop local library: music folder scanning and playback
+    (MP3/M4A/AAC/FLAC/WAV/OGG/OPUS/WEBM/WMA), local tracks seed smart radio.
+[x] Desktop playlists: create/delete, add/remove songs, play playlist,
+    persisted in desktop settings.
+[x] Desktop offline cache: download resolved streams to disk, play cached
+    files offline with saved indicator in lists; unit tests for cache/library/
+    settings/radio; CLI --library-scan --play verified local scan and playback
+    (2.9s WAV plays with advancing position). Live --download requires a
+    cookies.txt because YouTube rejects unauthenticated direct streams.
+[ ] Windows media keys / SMTC and tray mini-player.
 [ ] Windows manual verification of desktop build and media keys.
 [ ] Tag v1.0.0 and verify release artifacts.
 
 Notes / decisions log
 --------------------
+- 2026-12-17: Desktop deep-debug fixes: settings clear removed queue/playlist/
+  folder keys (no stale values resurrected); local library scanner tolerates
+  unreadable folders, invalid paths and symlinked roots; folder removal UI;
+  radio source unit tests; ToolLocator now finds `.toolchain/bin` helpers and
+  only adds existing directories to child PATH (huge Gradle classpath PATH had
+  caused ffmpeg exec E2BIG error 7 on local playback).
+- 2026-12-17: Android appearance gains five Stylus accent presets mapped
+  through ColorSource; existing color mode/darkness/AMOLED logic still applies.
+- 2026-12-17: Desktop adds Search/Library/Playlists navigation. Local tracks
+  use `local:<absolute path>` ids and filename `Artist - Title` metadata for
+  now (no embedded-tag reader yet). Offline downloads live under
+  `~/.cache/stylus/downloads` (Linux) or `%LOCALAPPDATA%\Stylus\downloads`.
+- 2026-12-17: CI run 50115858361 passed on Linux shared tests, Android debug
+  APK, Linux bundle and Windows bundle after the jpackage tool path fix.
 - 2026-12-17: Added shared/radio module. RadioSession blends automix results
   from the current and last three seeds, ranks by artist/album/duration/rank
   with artist cooldown and low-quality upload penalties, and refills lazily.

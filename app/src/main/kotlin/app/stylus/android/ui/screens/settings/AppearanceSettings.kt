@@ -243,6 +243,11 @@ val ColorSource.nameLocalized
             ColorSource.Default -> R.string.color_source_default
             ColorSource.Dynamic -> R.string.color_source_dynamic
             ColorSource.MaterialYou -> R.string.color_source_material_you
+            ColorSource.Midnight -> R.string.theme_midnight
+            ColorSource.Amber -> R.string.theme_amber
+            ColorSource.Ocean -> R.string.theme_ocean
+            ColorSource.Rose -> R.string.theme_rose
+            ColorSource.Graphite -> R.string.theme_graphite
         }
     )
 

@@ -1,7 +1,9 @@
 package app.stylus.desktop.settings
 
+import app.stylus.desktop.library.Playlist
 import app.stylus.shared.core.model.Song
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import java.nio.file.Files
 import java.nio.file.Path
@@ -14,7 +16,9 @@ data class DesktopSettings(
     val autoplay: Boolean = true,
     val sidebarVisible: Boolean = true,
     val queue: List<Song> = emptyList(),
-    val queueIndex: Int = -1
+    val queueIndex: Int = -1,
+    val libraryFolders: List<String> = emptyList(),
+    val playlists: List<Playlist> = emptyList()
 )
 
 /**
@@ -30,6 +34,8 @@ class SettingsStore(
         encodeDefaults = true
     }
     private val queueSerializer = ListSerializer(Song.serializer())
+    private val folderSerializer = ListSerializer(String.serializer())
+    private val playlistSerializer = ListSerializer(Playlist.serializer())
 
     fun load(): DesktopSettings {
         if (!Files.isRegularFile(path)) return DesktopSettings()
@@ -48,13 +54,29 @@ class SettingsStore(
                 .orEmpty()
 
             val savedIndex = properties.getProperty("queueIndex")?.toIntOrNull() ?: -1
+            val folders = properties.getProperty("libraryFolders")
+                ?.takeIf(String::isNotBlank)
+                ?.let { encoded ->
+                    runCatching { json.decodeFromString(folderSerializer, encoded) }
+                        .getOrDefault(emptyList())
+                }
+                .orEmpty()
+            val playlists = properties.getProperty("playlists")
+                ?.takeIf(String::isNotBlank)
+                ?.let { encoded ->
+                    runCatching { json.decodeFromString(playlistSerializer, encoded) }
+                        .getOrDefault(emptyList())
+                }
+                .orEmpty()
 
             DesktopSettings(
                 themeKey = properties.getProperty("theme") ?: "midnight",
                 autoplay = properties.getProperty("autoplay")?.toBooleanStrictOrNull() ?: true,
                 sidebarVisible = properties.getProperty("sidebar")?.toBooleanStrictOrNull() ?: true,
                 queue = queue,
-                queueIndex = savedIndex.takeIf { it in queue.indices } ?: -1
+                queueIndex = savedIndex.takeIf { it in queue.indices } ?: -1,
+                libraryFolders = folders,
+                playlists = playlists
             )
         }.getOrDefault(DesktopSettings())
     }
@@ -67,9 +89,9 @@ class SettingsStore(
                 setProperty("autoplay", settings.autoplay.toString())
                 setProperty("sidebar", settings.sidebarVisible.toString())
                 setProperty("queueIndex", settings.queueIndex.toString())
-                if (settings.queue.isNotEmpty()) {
-                    setProperty("queue", json.encodeToString(queueSerializer, settings.queue))
-                }
+                setProperty("queue", json.encodeToString(queueSerializer, settings.queue))
+                setProperty("libraryFolders", json.encodeToString(folderSerializer, settings.libraryFolders))
+                setProperty("playlists", json.encodeToString(playlistSerializer, settings.playlists))
             }
 
             val temporary = path.resolveSibling("${path.fileName}.tmp")

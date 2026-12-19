@@ -63,6 +63,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -83,6 +84,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.stylus.desktop.library.LocalLibrary
+import app.stylus.desktop.library.OfflineCache
+import app.stylus.desktop.library.Playlist
 import app.stylus.desktop.mpris.MprisControls
 import app.stylus.desktop.mpris.MprisService
 import app.stylus.desktop.radio.DesktopRadio
@@ -99,9 +103,14 @@ import app.stylus.shared.player.PlaybackState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.UUID
+import javax.swing.JFileChooser
 
 private val suggestionQueries = listOf("Lo-fi beats", "Jazz classics", "Synthwave", "Acoustic covers")
 
@@ -116,6 +125,7 @@ fun StylusApp(
     val lyricsService = remember { LyricsService() }
     val player = remember { FfmpegPlayerEngine() }
     val settingsStore = remember { SettingsStore() }
+    val cache = remember { OfflineCache() }
     val storedSettings = remember { settingsStore.load() }
     val playback by player.state.collectAsState()
     val scope = rememberCoroutineScope()
@@ -125,6 +135,17 @@ fun StylusApp(
     var sidebarVisible by remember { mutableStateOf(storedSettings.sidebarVisible) }
     var queue by remember { mutableStateOf(storedSettings.queue.toImmutableList()) }
     var queueIndex by remember { mutableStateOf(storedSettings.queueIndex) }
+    var libraryFolders by remember { mutableStateOf(storedSettings.libraryFolders.toImmutableList()) }
+    var playlists by remember {
+        mutableStateOf(storedSettings.playlists.toImmutableList())
+    }
+    var localSongs by remember { mutableStateOf<ImmutableList<Song>>(persistentListOf()) }
+    var scanningLibrary by remember { mutableStateOf(false) }
+    var view by remember { mutableStateOf(DesktopView.Search) }
+    var selectedPlaylistId by remember {
+        mutableStateOf(storedSettings.playlists.firstOrNull()?.id)
+    }
+    var downloadingIds by remember { mutableStateOf(emptySet<String>()) }
 
     var query by remember { mutableStateOf("") }
     var songs by remember { mutableStateOf<ImmutableList<Song>>(persistentListOf()) }
@@ -141,38 +162,40 @@ fun StylusApp(
     var mprisReady by remember { mutableStateOf(false) }
     var volume by remember { mutableFloatStateOf(1f) }
     val resolveJob = remember { mutableStateOf<Job?>(null) }
+    val libraryScanJob = remember { mutableStateOf<Job?>(null) }
+    var scanGeneration by remember { mutableIntStateOf(0) }
 
     val theme = StylusTheme.fromKey(themeKey)
+
+    fun settingsSnapshot() = DesktopSettings(
+        themeKey = themeKey,
+        autoplay = autoplay,
+        sidebarVisible = sidebarVisible,
+        queue = queue,
+        queueIndex = queueIndex,
+        libraryFolders = libraryFolders.toList(),
+        playlists = playlists.toList()
+    )
 
     DisposableEffect(player) {
         onDispose(player::release)
     }
 
     DisposableEffect(Unit) {
-        onDispose {
-            settingsStore.save(
-                DesktopSettings(
-                    themeKey = themeKey,
-                    autoplay = autoplay,
-                    sidebarVisible = sidebarVisible,
-                    queue = queue,
-                    queueIndex = queueIndex
-                )
-            )
-        }
+        onDispose { settingsStore.save(settingsSnapshot()) }
     }
 
-    LaunchedEffect(themeKey, autoplay, sidebarVisible, queue, queueIndex) {
+    LaunchedEffect(
+        themeKey,
+        autoplay,
+        sidebarVisible,
+        queue,
+        queueIndex,
+        libraryFolders,
+        playlists
+    ) {
         delay(300)
-        settingsStore.save(
-            DesktopSettings(
-                themeKey = themeKey,
-                autoplay = autoplay,
-                sidebarVisible = sidebarVisible,
-                queue = queue,
-                queueIndex = queueIndex
-            )
-        )
+        settingsStore.save(settingsSnapshot())
     }
 
     LaunchedEffect(volume) {
@@ -191,6 +214,119 @@ fun StylusApp(
 
     fun selectTheme(next: StylusTheme) {
         themeKey = next.key
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    fun rescanLibrary(folders: List<String> = libraryFolders) {
+        libraryScanJob.value?.cancel()
+        if (folders.isEmpty()) {
+            scanGeneration += 1
+            localSongs = persistentListOf()
+            scanningLibrary = false
+            return
+        }
+
+        scanningLibrary = true
+        val generation = scanGeneration + 1
+        scanGeneration = generation
+        libraryScanJob.value = scope.launch {
+            try {
+                val found = withContext(Dispatchers.IO) { LocalLibrary.scan(folders) }
+                if (generation == scanGeneration) {
+                    localSongs = found.toImmutableList()
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                if (generation == scanGeneration) {
+                    error = exception.message ?: "Could not scan music folders"
+                }
+            } finally {
+                if (generation == scanGeneration) scanningLibrary = false
+            }
+        }
+    }
+
+    fun addLibraryFolder() {
+        val chooser = JFileChooser().apply {
+            dialogTitle = "Choose a music folder"
+            fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
+        }
+        if (chooser.showOpenDialog(null) != JFileChooser.APPROVE_OPTION) return
+
+        val path = chooser.selectedFile.toPath().toAbsolutePath().normalize().toString()
+        if (path in libraryFolders) return
+
+        val next = (libraryFolders + path).toImmutableList()
+        libraryFolders = next
+        rescanLibrary(next)
+    }
+
+    fun removeLibraryFolder(path: String) {
+        val next = (libraryFolders - path).toImmutableList()
+        libraryFolders = next
+        rescanLibrary(next)
+    }
+
+    fun createPlaylist(name: String) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+
+        val playlist = Playlist(id = UUID.randomUUID().toString(), name = trimmed)
+        playlists = (playlists + playlist).toImmutableList()
+        selectedPlaylistId = playlist.id
+    }
+
+    fun addSongToPlaylist(playlistId: String, song: Song) {
+        playlists = playlists.map { playlist ->
+            if (playlist.id != playlistId || playlist.songs.any { it.id == song.id }) {
+                playlist
+            } else {
+                playlist.copy(songs = playlist.songs + song)
+            }
+        }.toImmutableList()
+    }
+
+    fun removeSongFromPlaylist(playlistId: String, song: Song) {
+        playlists = playlists.map { playlist ->
+            if (playlist.id != playlistId) playlist
+            else playlist.copy(songs = playlist.songs.filterNot { it.id == song.id })
+        }.toImmutableList()
+    }
+
+    fun deletePlaylist(playlistId: String) {
+        playlists = playlists.filterNot { it.id == playlistId }.toImmutableList()
+        if (selectedPlaylistId == playlistId) {
+            selectedPlaylistId = playlists.firstOrNull()?.id
+        }
+    }
+
+    fun downloadSong(song: Song) {
+        if (LocalLibrary.isLocal(song) || song.id in downloadingIds || cache.isCached(song)) {
+            return
+        }
+
+        downloadingIds = downloadingIds + song.id
+        error = null
+
+        scope.launch {
+            val result = service.resolveAudioStream(song.id)
+            val stream = result.getOrNull()
+
+            if (stream == null) {
+                error = result.exceptionOrNull()?.message
+                    ?: "Could not resolve ${song.title} for download"
+            } else {
+                runCatching { cache.download(song.id, stream) }
+                    .onFailure { error = it.message ?: "Download failed for ${song.title}" }
+            }
+
+            downloadingIds = downloadingIds - song.id
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (libraryFolders.isNotEmpty()) rescanLibrary()
     }
 
     fun search(override: String? = null) {
@@ -217,6 +353,29 @@ fun StylusApp(
         queueIndex = queue.indexOfFirst { it.id == song.id }.takeIf { it >= 0 } ?: 0
         resolvingId = song.id
         error = null
+
+        if (LocalLibrary.isLocal(song)) {
+            val stream = LocalLibrary.streamFor(song)
+            if (stream == null) {
+                error = "Local file is missing: ${song.title}"
+                resolvingId = null
+                return
+            }
+            resolveJob.value = scope.launch {
+                player.play(stream, song)
+                resolvingId = null
+            }
+            return
+        }
+
+        val cached = cache.streamFor(song)
+        if (cached != null) {
+            resolveJob.value = scope.launch {
+                player.play(cached, song)
+                resolvingId = null
+            }
+            return
+        }
 
         resolveJob.value = scope.launch {
             val result = service.resolveAudioStream(song.id)
@@ -407,12 +566,20 @@ fun StylusApp(
                         onSelectTheme = ::selectTheme
                     )
 
-                    SearchRow(
-                        query = query,
-                        onQueryChange = { query = it },
-                        search = { search() },
-                        searching = searching
+                    NavigationTabs(
+                        theme = theme,
+                        selectedView = view,
+                        onSelectView = { view = it }
                     )
+
+                    if (view == DesktopView.Search) {
+                        SearchRow(
+                            query = query,
+                            onQueryChange = { query = it },
+                            search = { search() },
+                            searching = searching
+                        )
+                    }
 
                     error?.let {
                         Text(
@@ -423,30 +590,76 @@ fun StylusApp(
                     }
 
                     Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                        when {
-                            searching -> Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator(color = theme.accent)
+                        when (view) {
+                            DesktopView.Search -> when {
+                                searching -> Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator(color = theme.accent)
+                                }
+
+                                songs.isNotEmpty() -> SongList(
+                                    theme = theme,
+                                    songs = songs,
+                                    currentSongId = playback.song?.id,
+                                    resolvingId = resolvingId,
+                                    playlists = playlists,
+                                    isCached = cache::isCached,
+                                    isDownloading = { it.id in downloadingIds },
+                                    onPlay = { playSong(it, songs) },
+                                    onAdd = ::addToQueue,
+                                    onRadio = ::startRadio,
+                                    onDownload = ::downloadSong,
+                                    onAddToPlaylist = ::addSongToPlaylist
+                                )
+
+                                else -> EmptyState(
+                                    theme = theme,
+                                    searchPerformed = searchPerformed,
+                                    queue = queue,
+                                    onSuggestion = { search(it) },
+                                    onResumeQueue = { playIndex(0) }
+                                )
                             }
 
-                            songs.isNotEmpty() -> SongList(
+                            DesktopView.Library -> LibraryPane(
                                 theme = theme,
-                                songs = songs,
+                                songs = localSongs,
+                                folders = libraryFolders,
+                                scanning = scanningLibrary,
                                 currentSongId = playback.song?.id,
                                 resolvingId = resolvingId,
-                                onPlay = { playSong(it, songs) },
-                                onAdd = ::addToQueue,
-                                onRadio = ::startRadio
+                                playlists = playlists,
+                                isCached = cache::isCached,
+                                isDownloading = { it.id in downloadingIds },
+                                onAddFolder = ::addLibraryFolder,
+                                onRemoveFolder = ::removeLibraryFolder,
+                                onRescan = { rescanLibrary() },
+                                onPlay = { playSong(it, localSongs) },
+                                onAddToQueue = ::addToQueue,
+                                onRadio = ::startRadio,
+                                onDownload = ::downloadSong,
+                                onAddToPlaylist = ::addSongToPlaylist
                             )
 
-                            else -> EmptyState(
+                            DesktopView.Playlists -> PlaylistsPane(
                                 theme = theme,
-                                searchPerformed = searchPerformed,
-                                queue = queue,
-                                onSuggestion = { search(it) },
-                                onResumeQueue = { playIndex(0) }
+                                playlists = playlists,
+                                selectedPlaylistId = selectedPlaylistId,
+                                currentSongId = playback.song?.id,
+                                resolvingId = resolvingId,
+                                isCached = cache::isCached,
+                                isDownloading = { it.id in downloadingIds },
+                                onSelectPlaylist = { selectedPlaylistId = it },
+                                onCreatePlaylist = ::createPlaylist,
+                                onDeletePlaylist = ::deletePlaylist,
+                                onPlaySong = { song, source -> playSong(song, source) },
+                                onAddToQueue = ::addToQueue,
+                                onRadio = ::startRadio,
+                                onDownload = ::downloadSong,
+                                onAddToPlaylist = ::addSongToPlaylist,
+                                onRemoveFromPlaylist = ::removeSongFromPlaylist
                             )
                         }
                     }
@@ -728,157 +941,6 @@ private fun EmptyState(
             Spacer(Modifier.height(18.dp))
             OutlinedButton(onClick = onResumeQueue) {
                 Text("Resume queue (${queue.size})")
-            }
-        }
-    }
-}
-
-@Composable
-private fun SongList(
-    theme: StylusTheme,
-    songs: ImmutableList<Song>,
-    currentSongId: String?,
-    resolvingId: String?,
-    onPlay: (Song) -> Unit,
-    onAdd: (Song) -> Unit,
-    onRadio: (Song) -> Unit
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 28.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        items(songs, key = Song::id) { song ->
-            SongRow(
-                theme = theme,
-                song = song,
-                isCurrent = song.id == currentSongId,
-                isResolving = song.id == resolvingId,
-                onPlay = onPlay,
-                onAdd = onAdd,
-                onRadio = onRadio
-            )
-        }
-    }
-}
-
-@Composable
-private fun SongRow(
-    theme: StylusTheme,
-    song: Song,
-    isCurrent: Boolean,
-    isResolving: Boolean,
-    onPlay: (Song) -> Unit,
-    onAdd: (Song) -> Unit,
-    onRadio: (Song) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (isCurrent) theme.panelRaised else theme.panel)
-            .clickable { onPlay(song) }
-            .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Artwork(
-            song = song,
-            theme = theme,
-            modifier = Modifier.size(50.dp),
-            cornerRadius = 9.dp
-        )
-
-        Spacer(Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (isCurrent) {
-                    Icon(
-                        imageVector = Icons.Rounded.GraphicEq,
-                        contentDescription = "Playing",
-                        tint = theme.accent,
-                        modifier = Modifier
-                            .size(16.dp)
-                            .padding(end = 4.dp)
-                    )
-                }
-                Text(
-                    text = song.title,
-                    color = if (isCurrent) theme.accent else theme.onSurface,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Spacer(Modifier.height(2.dp))
-
-            Text(
-                text = listOfNotNull(song.artistsText, song.albumTitle)
-                    .distinct()
-                    .joinToString("  •  ")
-                    .ifBlank { "Unknown artist" },
-                color = theme.muted,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        if (song.explicit) {
-            Text(
-                text = "E",
-                color = theme.muted,
-                fontSize = 10.sp,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(theme.panelRaised)
-                    .padding(horizontal = 4.dp, vertical = 1.dp)
-            )
-            Spacer(Modifier.width(10.dp))
-        }
-
-        Text(
-            text = song.durationText ?: "--:--",
-            color = theme.muted,
-            fontSize = 12.sp
-        )
-
-        IconButton(
-            onClick = { onRadio(song) },
-            modifier = Modifier.size(36.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Radio,
-                contentDescription = "Start radio from ${song.title}",
-                tint = theme.muted
-            )
-        }
-
-        IconButton(
-            onClick = { onAdd(song) },
-            modifier = Modifier.size(36.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Add,
-                contentDescription = "Add ${song.title} to queue",
-                tint = theme.muted
-            )
-        }
-
-        if (isResolving) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(20.dp),
-                strokeWidth = 2.dp,
-                color = theme.accent
-            )
-        } else {
-            IconButton(onClick = { onPlay(song) }) {
-                Icon(
-                    imageVector = Icons.Rounded.PlayArrow,
-                    contentDescription = "Play ${song.title}",
-                    tint = if (isCurrent) theme.accent else theme.onSurface
-                )
             }
         }
     }

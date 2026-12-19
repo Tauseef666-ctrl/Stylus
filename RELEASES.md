@@ -46,19 +46,32 @@ code-signed yet; Windows SmartScreen may show a warning.
 First release under the Stylus name. Android keeps the upstream ViTune feature
 set and library; the desktop application adds:
 
-- Shared Kotlin modules: `shared/core`, `shared/network`, `shared/player`
-- Compose Desktop application for Linux and Windows
+- Shared Kotlin modules: `shared/core`, `shared/network`, `shared/player`,
+  `shared/radio`
+- Smart radio autoplay shared by Android and desktop: multi-seed blending,
+  artist cooldown, duplicate-upload filtering, discovery picks, endless refill
+- Compose Desktop application for Linux and Windows with search, local music
+  library folders, playlists, offline download cache, synced LRCLIB lyrics,
+  five themes and persistent settings/queue
+- Android keeps the full upstream library and adds the Stylus theme presets
+  and smart radio autoplay setting
 - yt-dlp + Deno stream resolution with optional cookies
 - FFmpeg + Java Sound playback engine
 - Bundled-tool download scripts for Linux and Windows
 - Linux MPRIS2 integration: play/pause/stop, next/previous, seek, volume and
   track metadata in desktop media widgets
-- CI for shared tests, Android APK and Linux desktop bundle + MPRIS smoke test
+- CI for shared tests, Android APK, Linux desktop bundle and Windows desktop
+  bundle smoke tests
 - Tag-driven release workflow for Android, Linux and Windows
 
 Known limitations:
 
-- Desktop UI covers search and playback only; search results act as the queue.
-- Desktop settings, playlists, lyrics and offline cache are not ported yet.
-- Windows artifacts are built but not manually verified.
-- Windows media-key/SMTC integration is pending.
+- Desktop local-track metadata is parsed from `Artist - Title` filenames;
+  embedded audio tags are not read yet.
+- Offline cache keeps downloaded files until removed manually; there is no
+  cache-size setting or clear-cache UI yet.
+- Unauthenticated YouTube requests may fail or truncate without a cookies.txt
+  (bot check); streaming, radio and downloads all benefit from cookies.
+- Windows artifacts pass CI packaging/smoke checks but have not been manually
+  verified on a physical Windows machine.
+- Windows media-key/SMTC integration and the tray mini-player are pending.

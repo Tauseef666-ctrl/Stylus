@@ -12,6 +12,8 @@ fun main(args: Array<String>) {
     if (handleRelated(args)) return
     if (handleLyrics(args)) return
     if (handleResolve(args)) return
+    if (handleLibraryScan(args)) return
+    if (handleDownload(args)) return
     if (handleTools(args)) return
     if (handleMprisSmoke(args)) return
     if (handleYtDlp(args)) return

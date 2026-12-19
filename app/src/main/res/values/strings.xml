@@ -166,6 +166,11 @@
     <string name="color_source_default">Default</string>
     <string name="color_source_dynamic">Dynamic</string>
     <string name="color_source_material_you">Material You</string>
+    <string name="theme_midnight">Midnight</string>
+    <string name="theme_amber">Amber</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_rose">Rose</string>
+    <string name="theme_graphite">Graphite</string>
     <string name="darkness">Darkness</string>
     <string name="darkness_normal">Normal</string>
     <string name="darkness_pureblack">PureBlack</string>

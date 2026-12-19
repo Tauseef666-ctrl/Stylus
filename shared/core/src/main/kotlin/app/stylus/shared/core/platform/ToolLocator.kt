@@ -8,7 +8,7 @@ import java.io.File
  *
  * Search order:
  *   1. explicit environment variable
- *   2. bundled `tools/` or `bin/` directories next to the running application
+ *   2. bundled `tools/`, `bin/` or `.toolchain/bin/` directories next to the app
  *   3. the current working directory and its parents (development checkouts)
  *   4. the user's local bin directory
  *   5. the system PATH
@@ -24,7 +24,7 @@ object ToolLocator {
         System.getenv(envVar)
             ?.takeIf(String::isNotBlank)
             ?.let(::File)
-            ?.takeIf(File::canExecute)
+            ?.takeIf { it.isFile && it.canExecute() }
             ?.let { return it.absolutePath }
 
         val candidates = buildList {
@@ -32,12 +32,13 @@ object ToolLocator {
                 names.forEach { name ->
                     add(File(root, "tools/$name"))
                     add(File(root, "bin/$name"))
+                    add(File(root, ".toolchain/bin/$name"))
                     add(File(root, name))
                 }
             }
         }
 
-        candidates.firstOrNull { it.canExecute() }?.let { return it.absolutePath }
+        candidates.firstOrNull { it.isFile && it.canExecute() }?.let { return it.absolutePath }
 
         names.firstOrNull(::isOnPath)?.let { return it }
 
@@ -59,12 +60,17 @@ object ToolLocator {
             roots().forEach { root ->
                 add(File(root, "tools").absolutePath)
                 add(File(root, "bin").absolutePath)
+                add(File(root, ".toolchain/bin").absolutePath)
             }
 
             System.getenv("STYLUS_TOOLS")
                 ?.takeIf(String::isNotBlank)
                 ?.let(::add)
         }
+            .map(::File)
+            .filter { it.isDirectory }
+            .map { it.absolutePath }
+            .distinct()
 
         val existing = builder.environment()[pathKey].orEmpty()
 

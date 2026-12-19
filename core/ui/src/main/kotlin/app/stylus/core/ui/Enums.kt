@@ -18,7 +18,12 @@ enum class ThumbnailRoundness(val dp: Dp) {
 enum class ColorSource {
     Default,
     Dynamic,
-    MaterialYou
+    MaterialYou,
+    Midnight,
+    Amber,
+    Ocean,
+    Rose,
+    Graphite
 }
 
 enum class ColorMode {
