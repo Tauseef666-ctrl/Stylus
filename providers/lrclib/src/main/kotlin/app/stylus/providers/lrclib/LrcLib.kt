@@ -91,14 +91,24 @@ object LrcLib {
         duration: Duration,
         album: String? = null,
         synced: Boolean = true
-    ) = lyrics(
-        artist = artist,
-        title = title,
-        album = album,
-        synced = synced
-    )?.mapCatching { tracks ->
+    ) = runCatchingCancellable {
+        // Strict artist+title search first; fall back to a free-text query
+        // because uploaders often append suffixes the strict search rejects.
+        val tracks = lyrics(
+            artist = artist,
+            title = title,
+            album = album,
+            synced = synced
+        )?.getOrNull().orEmpty().ifEmpty {
+            lyrics(
+                query = listOf(artist, title).filter { it.isNotBlank() }.joinToString(" "),
+                synced = synced
+            )?.getOrNull().orEmpty()
+        }
+
         tracks.bestMatchingFor(title, duration)
             ?.let { if (synced) it.syncedLyrics else it.plainLyrics }
+            ?.takeIf { it.isNotBlank() }
             ?.let {
                 Lyrics(
                     text = it,

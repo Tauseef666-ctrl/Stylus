@@ -107,6 +107,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.cancellable
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -177,6 +178,12 @@ fun Lyrics(
             withContext(Dispatchers.IO) {
                 Database
                     .lyrics(mediaId)
+                    .map { currentLyrics ->
+                        // Rows stored as empty by older builds must be retried.
+                        currentLyrics?.takeUnless {
+                            it.fixed.isNullOrBlank() && it.synced.isNullOrBlank()
+                        }
+                    }
                     .distinctUntilChanged()
                     .cancellable()
                     .collect { currentLyrics ->
@@ -207,52 +214,60 @@ fun Lyrics(
                             lyrics = null
                             error = false
 
-                            val fixed = currentLyrics?.fixed ?: Innertube
+                            val fixed = currentLyrics?.fixed?.takeIf { it.isNotBlank() } ?: Innertube
                                 .lyrics(NextBody(videoId = mediaId))
                                 ?.getOrNull()
+                                ?.takeIf { it.isNotBlank() }
                                 ?: LrcLib.bestLyrics(
                                     artist = artist,
                                     title = title,
                                     duration = duration.milliseconds,
                                     album = album,
                                     synced = false
-                                )?.map { it?.text }?.getOrNull()
+                                )?.map { it?.text }?.getOrNull()?.takeIf { it.isNotBlank() }
 
-                            val synced = currentLyrics?.synced ?: LrcLib.bestLyrics(
+                            val synced = currentLyrics?.synced?.takeIf { it.isNotBlank() } ?: LrcLib.bestLyrics(
                                 artist = artist,
                                 title = title,
                                 duration = duration.milliseconds,
                                 album = album
-                            )?.map { it?.text }?.getOrNull() ?: LrcLib.bestLyrics(
+                            )?.map { it?.text }?.getOrNull()?.takeIf { it.isNotBlank() } ?: LrcLib.bestLyrics(
                                 artist = artist,
                                 title = title.split("(")[0].trim(),
                                 duration = duration.milliseconds,
                                 album = album
-                            )?.map { it?.text }?.getOrNull() ?: KuGou.lyrics(
+                            )?.map { it?.text }?.getOrNull()?.takeIf { it.isNotBlank() } ?: KuGou.lyrics(
                                 artist = artist,
                                 title = title,
                                 duration = duration / 1000
-                            )?.map { it?.value }?.getOrNull()
+                            )?.map { it?.value }?.getOrNull()?.takeIf { it.isNotBlank() }
 
-                            Lyrics(
+                            val result = Lyrics(
                                 songId = mediaId,
                                 fixed = fixed.orEmpty(),
                                 synced = synced.orEmpty()
-                            ).also {
-                                this@withContext.ensureActive()
+                            )
+                            lyrics = result
 
-                                transaction {
-                                    runCatching {
-                                        currentEnsureSongInserted()
-                                        Database.upsert(it)
+                            this@withContext.ensureActive()
+
+                            transaction {
+                                runCatching {
+                                    currentEnsureSongInserted()
+                                    // Do not persist empty rows: they would
+                                    // block a later retry through the DB flow.
+                                    if (!result.fixed.isNullOrBlank() || !result.synced.isNullOrBlank()) {
+                                        Database.upsert(result)
                                     }
                                 }
                             }
                         }
 
-                        error =
-                            (shouldShowSynchronizedLyrics && lyrics?.synced?.isBlank() == true) ||
-                            (!shouldShowSynchronizedLyrics && lyrics?.fixed?.isBlank() == true)
+                        error = when {
+                            lyrics == null -> true
+                            shouldShowSynchronizedLyrics -> lyrics?.synced.isNullOrBlank()
+                            else -> lyrics?.fixed.isNullOrBlank()
+                        }
                     }
             }
         }.exceptionOrNull()?.let {

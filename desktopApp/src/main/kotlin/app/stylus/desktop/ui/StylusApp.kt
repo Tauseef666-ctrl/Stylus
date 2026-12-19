@@ -37,7 +37,10 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Stop
@@ -89,6 +92,8 @@ import app.stylus.desktop.library.OfflineCache
 import app.stylus.desktop.library.Playlist
 import app.stylus.desktop.mpris.MprisControls
 import app.stylus.desktop.mpris.MprisService
+import app.stylus.desktop.player.PlaybackOrder
+import app.stylus.desktop.player.RepeatMode
 import app.stylus.desktop.radio.DesktopRadio
 import app.stylus.desktop.settings.DesktopSettings
 import app.stylus.desktop.settings.SettingsStore
@@ -135,6 +140,10 @@ fun StylusApp(
     var themeKey by remember { mutableStateOf(storedSettings.themeKey) }
     var autoplay by remember { mutableStateOf(storedSettings.autoplay) }
     var sidebarVisible by remember { mutableStateOf(storedSettings.sidebarVisible) }
+    var volume by remember { mutableFloatStateOf(storedSettings.volume) }
+    var shuffle by remember { mutableStateOf(storedSettings.shuffle) }
+    var repeatMode by remember { mutableStateOf(RepeatMode.fromKey(storedSettings.repeatMode)) }
+    var shuffleOrder by remember { mutableStateOf<List<Int>>(emptyList()) }
     var queue by remember { mutableStateOf(storedSettings.queue.toImmutableList()) }
     var queueIndex by remember { mutableStateOf(storedSettings.queueIndex) }
     var libraryFolders by remember { mutableStateOf(storedSettings.libraryFolders.toImmutableList()) }
@@ -162,7 +171,6 @@ fun StylusApp(
     var lyrics by remember { mutableStateOf<SongLyrics?>(null) }
     var lyricsLoading by remember { mutableStateOf(false) }
     var mprisReady by remember { mutableStateOf(false) }
-    var volume by remember { mutableFloatStateOf(1f) }
     val resolveJob = remember { mutableStateOf<Job?>(null) }
     val libraryScanJob = remember { mutableStateOf<Job?>(null) }
     var scanGeneration by remember { mutableIntStateOf(0) }
@@ -173,6 +181,9 @@ fun StylusApp(
         themeKey = themeKey,
         autoplay = autoplay,
         sidebarVisible = sidebarVisible,
+        volume = volume,
+        shuffle = shuffle,
+        repeatMode = repeatMode.key,
         queue = queue,
         queueIndex = queueIndex,
         libraryFolders = libraryFolders.toList(),
@@ -191,6 +202,9 @@ fun StylusApp(
         themeKey,
         autoplay,
         sidebarVisible,
+        volume,
+        shuffle,
+        repeatMode,
         queue,
         queueIndex,
         libraryFolders,
@@ -351,8 +365,19 @@ fun StylusApp(
     fun playSong(song: Song, source: List<Song>) {
         resolveJob.value?.cancel()
         radio.onTrackStarted(song)
-        queue = source.ifEmpty { listOf(song) }.toImmutableList()
-        queueIndex = queue.indexOfFirst { it.id == song.id }.takeIf { it >= 0 } ?: 0
+        val nextQueue = source.ifEmpty { listOf(song) }
+        val nextIndex = nextQueue.indexOfFirst { it.id == song.id }.takeIf { it >= 0 } ?: 0
+        val sameQueue = queue.size == nextQueue.size &&
+            queue.map(Song::id) == nextQueue.map(Song::id)
+        shuffleOrder = if (!shuffle) {
+            emptyList()
+        } else if (sameQueue && shuffleOrder.size == nextQueue.size && nextIndex in shuffleOrder) {
+            shuffleOrder
+        } else {
+            PlaybackOrder.shuffledOrder(nextQueue.size, nextIndex)
+        }
+        queue = nextQueue.toImmutableList()
+        queueIndex = nextIndex
         resolvingId = song.id
         error = null
 
@@ -397,10 +422,12 @@ fun StylusApp(
     }
 
     fun appendAndPlay(song: Song) {
-        if (queue.none { it.id == song.id }) {
-            queue = (queue + song).toImmutableList()
+        val nextQueue = if (queue.none { it.id == song.id }) {
+            (queue + song).toImmutableList()
+        } else {
+            queue
         }
-        playSong(song, queue)
+        playSong(song, nextQueue)
     }
 
     fun addToQueue(song: Song) {
@@ -444,11 +471,55 @@ fun StylusApp(
         }
     }
 
-    fun requestNext(manual: Boolean) {
-        val nextIndex = queueIndex + 1
-        if (nextIndex in queue.indices) {
-            playIndex(nextIndex)
-            return
+    fun toggleShuffle() {
+        val next = !shuffle
+        shuffle = next
+        shuffleOrder = if (next) {
+            PlaybackOrder.shuffledOrder(
+                size = queue.size,
+                currentIndex = queueIndex.takeIf { it in queue.indices }
+            )
+        } else {
+            emptyList()
+        }
+    }
+
+    fun cycleRepeatMode() {
+        repeatMode = repeatMode.next()
+    }
+
+    fun requestNext(manual: Boolean, fromEnded: Boolean = false) {
+        if (queue.isNotEmpty()) {
+            if (fromEnded && repeatMode == RepeatMode.One) {
+                playIndex(queueIndex)
+                return
+            }
+
+            val nextIndex = if (shuffle) {
+                if (shuffleOrder.size != queue.size || queueIndex !in shuffleOrder) {
+                    shuffleOrder = PlaybackOrder.shuffledOrder(
+                        size = queue.size,
+                        currentIndex = queueIndex.takeIf { it in queue.indices }
+                    )
+                }
+                PlaybackOrder.nextIndex(
+                    currentIndex = queueIndex,
+                    order = shuffleOrder,
+                    repeatMode = repeatMode,
+                    fromEnded = fromEnded
+                )
+            } else {
+                when {
+                    queueIndex + 1 in queue.indices -> queueIndex + 1
+                    repeatMode == RepeatMode.All -> 0
+                    else -> null
+                }
+            }
+
+            if (nextIndex != null) {
+                playIndex(nextIndex)
+                return
+            }
         }
 
         val current = playback.song ?: queue.getOrNull(queueIndex) ?: return
@@ -478,8 +549,12 @@ fun StylusApp(
             return
         }
 
-        val previous = queueIndex - 1
-        if (previous in queue.indices) {
+        val previous = if (shuffle && shuffleOrder.isNotEmpty()) {
+            PlaybackOrder.previousIndex(queueIndex, shuffleOrder)
+        } else {
+            queueIndex - 1
+        }
+        if (previous != null && previous in queue.indices) {
             playIndex(previous)
         } else {
             player.seekTo(0)
@@ -496,7 +571,7 @@ fun StylusApp(
 
     LaunchedEffect(playback.status) {
         if (playback.status == PlaybackState.Status.ENDED) {
-            requestNext(manual = false)
+            requestNext(manual = false, fromEnded = true)
         }
     }
 
@@ -531,10 +606,8 @@ fun StylusApp(
 
     SideEffect {
         mpris.controls = MprisControls(
-            canNext = queueIndex + 1 in queue.indices || autoplay,
-            canPrevious = queueIndex - 1 in queue.indices ||
-                queueIndex > 0 ||
-                playback.song != null,
+            canNext = queueIndex + 1 in queue.indices || repeatMode == RepeatMode.All || autoplay,
+            canPrevious = queueIndex > 0 || playback.song != null,
             play = ::togglePlayback,
             pause = player::pause,
             toggle = ::togglePlayback,
@@ -699,6 +772,10 @@ fun StylusApp(
                         playback = playback,
                         volume = volume,
                         onVolumeChange = { volume = it },
+                        shuffle = shuffle,
+                        repeatMode = repeatMode,
+                        onToggleShuffle = ::toggleShuffle,
+                        onCycleRepeat = ::cycleRepeatMode,
                         onToggle = ::togglePlayback,
                         onNext = { requestNext(manual = true) },
                         onPrevious = ::playPrevious,
@@ -982,6 +1059,10 @@ private fun PlayerBar(
     playback: PlaybackState,
     volume: Float,
     onVolumeChange: (Float) -> Unit,
+    shuffle: Boolean,
+    repeatMode: RepeatMode,
+    onToggleShuffle: () -> Unit,
+    onCycleRepeat: () -> Unit,
     onToggle: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
@@ -1053,6 +1134,14 @@ private fun PlayerBar(
 
                 Spacer(Modifier.width(10.dp))
 
+                IconButton(onClick = onToggleShuffle, enabled = song != null) {
+                    Icon(
+                        imageVector = Icons.Rounded.Shuffle,
+                        contentDescription = if (shuffle) "Shuffle on" else "Shuffle off",
+                        tint = if (shuffle) theme.accent else theme.muted
+                    )
+                }
+
                 IconButton(onClick = onPrevious, enabled = song != null) {
                     Icon(
                         imageVector = Icons.Rounded.SkipPrevious,
@@ -1081,6 +1170,18 @@ private fun PlayerBar(
                         imageVector = Icons.Rounded.SkipNext,
                         contentDescription = "Next",
                         tint = theme.onSurface
+                    )
+                }
+
+                IconButton(onClick = onCycleRepeat, enabled = song != null) {
+                    Icon(
+                        imageVector = if (repeatMode == RepeatMode.One) {
+                            Icons.Rounded.RepeatOne
+                        } else {
+                            Icons.Rounded.Repeat
+                        },
+                        contentDescription = repeatMode.label,
+                        tint = if (repeatMode == RepeatMode.Off) theme.muted else theme.accent
                     )
                 }
 

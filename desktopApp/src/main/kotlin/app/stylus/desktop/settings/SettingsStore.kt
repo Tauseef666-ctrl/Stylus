@@ -2,6 +2,7 @@ package app.stylus.desktop.settings
 
 import app.stylus.desktop.library.Playlist
 import app.stylus.shared.core.model.Song
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -12,9 +13,12 @@ import java.nio.file.StandardCopyOption
 import java.util.Properties
 
 data class DesktopSettings(
-    val themeKey: String = "midnight",
+    val themeKey: String = "spotify",
     val autoplay: Boolean = true,
     val sidebarVisible: Boolean = true,
+    val volume: Float = 1f,
+    val shuffle: Boolean = false,
+    val repeatMode: String = "off",
     val queue: List<Song> = emptyList(),
     val queueIndex: Int = -1,
     val libraryFolders: List<String> = emptyList(),
@@ -45,40 +49,33 @@ class SettingsStore(
                 Files.newInputStream(path).use { input -> load(input) }
             }
 
-            val queue = properties.getProperty("queue")
-                ?.takeIf(String::isNotBlank)
-                ?.let { encoded ->
-                    runCatching { json.decodeFromString(queueSerializer, encoded) }
-                        .getOrDefault(emptyList())
-                }
-                .orEmpty()
-
+            val queue = decodeList(properties, "queue", queueSerializer)
             val savedIndex = properties.getProperty("queueIndex")?.toIntOrNull() ?: -1
-            val folders = properties.getProperty("libraryFolders")
-                ?.takeIf(String::isNotBlank)
-                ?.let { encoded ->
-                    runCatching { json.decodeFromString(folderSerializer, encoded) }
-                        .getOrDefault(emptyList())
-                }
-                .orEmpty()
-            val playlists = properties.getProperty("playlists")
-                ?.takeIf(String::isNotBlank)
-                ?.let { encoded ->
-                    runCatching { json.decodeFromString(playlistSerializer, encoded) }
-                        .getOrDefault(emptyList())
-                }
-                .orEmpty()
+            val folders = decodeList(properties, "libraryFolders", folderSerializer)
+            val playlists = decodeList(properties, "playlists", playlistSerializer)
 
             DesktopSettings(
-                themeKey = properties.getProperty("theme") ?: "midnight",
+                themeKey = properties.getProperty("theme") ?: "spotify",
                 autoplay = properties.getProperty("autoplay")?.toBooleanStrictOrNull() ?: true,
                 sidebarVisible = properties.getProperty("sidebar")?.toBooleanStrictOrNull() ?: true,
+                volume = properties.getProperty("volume")?.toFloatOrNull()?.coerceIn(0f, 1f) ?: 1f,
+                shuffle = properties.getProperty("shuffle")?.toBooleanStrictOrNull() ?: false,
+                repeatMode = properties.getProperty("repeatMode") ?: "off",
                 queue = queue,
                 queueIndex = savedIndex.takeIf { it in queue.indices } ?: -1,
                 libraryFolders = folders,
                 playlists = playlists
             )
         }.getOrDefault(DesktopSettings())
+    }
+
+    private fun <T> decodeList(
+        properties: Properties,
+        key: String,
+        serializer: KSerializer<List<T>>
+    ): List<T> {
+        val encoded = properties.getProperty(key)?.takeIf(String::isNotBlank) ?: return emptyList()
+        return runCatching { json.decodeFromString(serializer, encoded) }.getOrDefault(emptyList())
     }
 
     fun save(settings: DesktopSettings) {
@@ -88,6 +85,9 @@ class SettingsStore(
                 setProperty("theme", settings.themeKey)
                 setProperty("autoplay", settings.autoplay.toString())
                 setProperty("sidebar", settings.sidebarVisible.toString())
+                setProperty("volume", settings.volume.coerceIn(0f, 1f).toString())
+                setProperty("shuffle", settings.shuffle.toString())
+                setProperty("repeatMode", settings.repeatMode)
                 setProperty("queueIndex", settings.queueIndex.toString())
                 setProperty("queue", json.encodeToString(queueSerializer, settings.queue))
                 setProperty("libraryFolders", json.encodeToString(folderSerializer, settings.libraryFolders))

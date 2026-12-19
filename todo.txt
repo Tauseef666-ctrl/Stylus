@@ -1,7 +1,7 @@
 Stylus Cross-Platform Port - MASTER TODO
 ========================================
 Started: 2026-12-03
-Last updated: 2026-12-17
+Last updated: 2026-12-19
 Goal: one Kotlin codebase -> Android app, Linux app, Windows app (web/wasm later),
 with shared releases published from GitHub tags.
 
@@ -249,9 +249,21 @@ Personal features (Android + Linux + Windows)
 [x] Android: smart radio autoplay when a queue ends, Start radio continues
     through the shared engine, smart radio setting, local-song radio seeding.
 [x] Radio CLI verification on desktop (--radio=<query>) and shared unit tests.
-[x] Android customisation: five Stylus theme presets (Midnight, Amber, Ocean,
-    Rose, Graphite) in Appearance alongside upstream Material You/dynamic
-    themes, persisted layout/player/tab options.
+[x] Android customisation: Stylus theme presets (Spotify, Crimson, Violet,
+    Sunset, Lime, Midnight, Amber, Ocean, Rose, Graphite) + Auto (phone)
+    theme that follows system light/dark mode and wallpaper accent with a
+    red-on-black fallback; persisted layout/player/tab options.
+[x] Desktop kept the original ViTune layout (header theme picker, Search/
+    Library/Playlists tabs, search row, right-hand now-playing sidebar and
+    bottom player bar) while adding themes, local library, playlists, offline
+    cache, smart radio, lyrics, MPRIS and tray controls. Shuffle/repeat and
+    persisted volume wired into the player bar.
+[x] Android layout preserved from upstream; only the launcher icon, labels and
+    accent theme presets changed.
+[x] Stylus logo applied everywhere: supplied full lockup for the Play Store
+    icon/README, clean linked-squares tile for Android adaptive/legacy/round/
+    monochrome icons, TV banner, desktop PNG/ICO/SVG, tray drawing and Fastlane
+    icon. Adaptive background is black; monochrome mark uses a white fill.
 [x] Desktop local library: music folder scanning and playback
     (MP3/M4A/AAC/FLAC/WAV/OGG/OPUS/WEBM/WMA), local tracks seed smart radio.
 [x] Desktop playlists: create/delete, add/remove songs, play playlist,

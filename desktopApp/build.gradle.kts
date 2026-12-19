@@ -32,6 +32,18 @@ kotlin {
     jvmToolchain(libs.versions.jvm.get().toInt())
 }
 
+tasks.processResources {
+    val version = project.version.toString()
+    inputs.property("stylusVersion", version)
+    filesMatching("stylus-version.properties") {
+        expand("version" to version)
+    }
+}
+
+tasks.test {
+    systemProperty("stylus.version", project.version.toString())
+}
+
 compose.desktop {
     application {
         mainClass = "app.stylus.desktop.MainKt"

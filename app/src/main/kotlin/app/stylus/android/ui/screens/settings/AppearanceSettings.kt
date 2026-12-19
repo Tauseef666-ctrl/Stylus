@@ -42,13 +42,22 @@ fun AppearanceSettings() = with(AppearancePreferences) {
                 onValueSelect = { colorSource = it },
                 valueText = { it.nameLocalized }
             )
-            EnumValueSelectorSettingsEntry(
-                title = stringResource(R.string.color_mode),
-                selectedValue = colorMode,
-                onValueSelect = { colorMode = it },
-                valueText = { it.nameLocalized }
+            if (colorSource == ColorSource.Auto) SettingsDescription(
+                text = stringResource(R.string.theme_auto_description)
             )
-            AnimatedVisibility(visible = colorMode == ColorMode.Dark || (colorMode == ColorMode.System && isDark)) {
+            AnimatedVisibility(visible = colorSource != ColorSource.Auto) {
+                EnumValueSelectorSettingsEntry(
+                    title = stringResource(R.string.color_mode),
+                    selectedValue = colorMode,
+                    onValueSelect = { colorMode = it },
+                    valueText = { it.nameLocalized }
+                )
+            }
+            AnimatedVisibility(
+                visible = colorSource != ColorSource.Auto &&
+                    colorSource != ColorSource.Crimson &&
+                    (colorMode == ColorMode.Dark || (colorMode == ColorMode.System && isDark))
+            ) {
                 EnumValueSelectorSettingsEntry(
                     title = stringResource(R.string.darkness),
                     selectedValue = darkness,
@@ -240,6 +249,8 @@ fun AppearanceSettings() = with(AppearancePreferences) {
 val ColorSource.nameLocalized
     @Composable get() = stringResource(
         when (this) {
+            ColorSource.Spotify -> R.string.theme_spotify
+            ColorSource.Auto -> R.string.theme_auto
             ColorSource.Default -> R.string.color_source_default
             ColorSource.Dynamic -> R.string.color_source_dynamic
             ColorSource.MaterialYou -> R.string.color_source_material_you
@@ -248,6 +259,10 @@ val ColorSource.nameLocalized
             ColorSource.Ocean -> R.string.theme_ocean
             ColorSource.Rose -> R.string.theme_rose
             ColorSource.Graphite -> R.string.theme_graphite
+            ColorSource.Crimson -> R.string.theme_crimson
+            ColorSource.Violet -> R.string.theme_violet
+            ColorSource.Sunset -> R.string.theme_sunset
+            ColorSource.Lime -> R.string.theme_lime
         }
     )
 

@@ -5,6 +5,7 @@ import android.os.Parcel
 import android.os.Parcelable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.palette.graphics.Palette
@@ -34,38 +35,111 @@ data class ColorPalette(
     val isDark: Boolean
 ) : Parcelable
 
-private val defaultAccentColor = Color(0xff3e44ce).hsl
-private val midnightAccentColor = Color(0xff8ab4f8).hsl
-private val amberAccentColor = Color(0xffe7be63).hsl
-private val oceanAccentColor = Color(0xff5fd3c4).hsl
-private val roseAccentColor = Color(0xfff08ca8).hsl
-private val graphiteAccentColor = Color(0xffd7dce3).hsl
+private val defaultAccentColor by lazy { Color(0xff3e44ce).hsl }
+private val spotifyAccentColor by lazy { Color(0xff1db954).hsl }
+private val autoFallbackAccent = Color(0xffff3b30)
+private val autoFallbackAccentColor by lazy { autoFallbackAccent.hsl }
+private val midnightAccentColor by lazy { Color(0xff8ab4f8).hsl }
+private val amberAccentColor by lazy { Color(0xffe7be63).hsl }
+private val oceanAccentColor by lazy { Color(0xff5fd3c4).hsl }
+private val roseAccentColor by lazy { Color(0xfff08ca8).hsl }
+private val graphiteAccentColor by lazy { Color(0xffd7dce3).hsl }
+private val crimsonAccentColor by lazy { Color(0xffff3b30).hsl }
+private val violetAccentColor by lazy { Color(0xffa78bfa).hsl }
+private val sunsetAccentColor by lazy { Color(0xffff9f43).hsl }
+private val limeAccentColor by lazy { Color(0xffa3e635).hsl }
 
-val defaultLightPalette = ColorPalette(
-    background0 = Color(0xfffdfdfe),
-    background1 = Color(0xfff8f8fc),
-    background2 = Color(0xffeaeaf5),
-    text = Color(0xff212121),
-    textSecondary = Color(0xff656566),
-    textDisabled = Color(0xff9d9d9d),
-    accent = defaultAccentColor.color,
-    onAccent = Color.White,
-    isDefault = true,
+private val spotifyDarkPalette = ColorPalette(
+    background0 = Color(0xff000000),
+    background1 = Color(0xff121212),
+    background2 = Color(0xff242424),
+    text = Color(0xffffffff),
+    textSecondary = Color(0xffb3b3b3),
+    textDisabled = Color(0xff6a6a6a),
+    accent = Color(0xff1db954),
+    onAccent = Color(0xff000000),
+    isDefault = false,
+    isDark = true
+)
+
+private val spotifyLightPalette = ColorPalette(
+    background0 = Color(0xffffffff),
+    background1 = Color(0xfff6f6f6),
+    background2 = Color(0xffe8e8e8),
+    text = Color(0xff121212),
+    textSecondary = Color(0xff5a5a5a),
+    textDisabled = Color(0xff9a9a9a),
+    accent = Color(0xff1db954),
+    onAccent = Color(0xff000000),
+    isDefault = false,
     isDark = false
 )
 
-val defaultDarkPalette = ColorPalette(
-    background0 = Color(0xff16171d),
-    background1 = Color(0xff1f2029),
-    background2 = Color(0xff2b2d3b),
-    text = Color(0xffe1e1e2),
-    textSecondary = Color(0xffa3a4a6),
-    textDisabled = Color(0xff6f6f73),
-    accent = defaultAccentColor.color,
-    onAccent = Color.White,
-    isDefault = true,
+val crimsonDarkPalette = ColorPalette(
+    background0 = Color(0xff000000),
+    background1 = Color(0xff0d0d0d),
+    background2 = Color(0xff1c1c1c),
+    text = Color(0xffffffff),
+    textSecondary = Color(0xffb3b3b3),
+    textDisabled = Color(0xff6b6b6b),
+    accent = Color(0xffff3b30),
+    onAccent = Color(0xff000000),
+    isDefault = false,
     isDark = true
 )
+
+private val crimsonLightPalette = ColorPalette(
+    background0 = Color(0xffffffff),
+    background1 = Color(0xfff7f7f7),
+    background2 = Color(0xffeaeaea),
+    text = Color(0xff121212),
+    textSecondary = Color(0xff5a5a5a),
+    textDisabled = Color(0xff9a9a9a),
+    accent = Color(0xffff3b30),
+    onAccent = Color(0xffffffff),
+    isDefault = false,
+    isDark = false
+)
+
+private fun autoDarkPalette(accent: Color) = crimsonDarkPalette.copy(
+    accent = accent,
+    onAccent = if (accent.luminance() > 0.179f) Color.Black else Color.White
+)
+
+private fun autoLightPalette(accent: Color) = crimsonLightPalette.copy(
+    accent = accent,
+    onAccent = if (accent.luminance() > 0.179f) Color.Black else Color.White
+)
+
+val defaultLightPalette by lazy {
+    ColorPalette(
+        background0 = Color(0xfffdfdfe),
+        background1 = Color(0xfff8f8fc),
+        background2 = Color(0xffeaeaf5),
+        text = Color(0xff212121),
+        textSecondary = Color(0xff656566),
+        textDisabled = Color(0xff9d9d9d),
+        accent = defaultAccentColor.color,
+        onAccent = Color.White,
+        isDefault = true,
+        isDark = false
+    )
+}
+
+val defaultDarkPalette by lazy {
+    ColorPalette(
+        background0 = Color(0xff16171d),
+        background1 = Color(0xff1f2029),
+        background2 = Color(0xff2b2d3b),
+        text = Color(0xffe1e1e2),
+        textSecondary = Color(0xffa3a4a6),
+        textDisabled = Color(0xff6f6f73),
+        accent = defaultAccentColor.color,
+        onAccent = Color.White,
+        isDefault = true,
+        isDark = true
+    )
+}
 
 private fun lightColorPalette(accent: Hsl) = lightColorPalette(
     hue = accent.hue,
@@ -164,12 +238,29 @@ private fun darkColorPalette(
     isDark = true
 )
 
+private fun presetAccentColorOf(source: ColorSource) = when (source) {
+    ColorSource.Midnight -> midnightAccentColor
+    ColorSource.Amber -> amberAccentColor
+    ColorSource.Ocean -> oceanAccentColor
+    ColorSource.Rose -> roseAccentColor
+    ColorSource.Graphite -> graphiteAccentColor
+    ColorSource.Crimson -> crimsonAccentColor
+    ColorSource.Violet -> violetAccentColor
+    ColorSource.Sunset -> sunsetAccentColor
+    ColorSource.Lime -> limeAccentColor
+    else -> null
+}
+
 fun accentColorOf(
     source: ColorSource,
     isDark: Boolean,
     materialAccentColor: Color?,
     sampleBitmap: Bitmap?
 ) = when (source) {
+    ColorSource.Spotify -> spotifyAccentColor
+
+    ColorSource.Auto -> materialAccentColor?.hsl ?: autoFallbackAccentColor
+
     ColorSource.Default -> defaultAccentColor
 
     ColorSource.Dynamic -> sampleBitmap?.let { dynamicAccentColorOf(it, isDark) }
@@ -177,11 +268,7 @@ fun accentColorOf(
 
     ColorSource.MaterialYou -> materialAccentColor?.hsl ?: defaultAccentColor
 
-    ColorSource.Midnight -> midnightAccentColor
-    ColorSource.Amber -> amberAccentColor
-    ColorSource.Ocean -> oceanAccentColor
-    ColorSource.Rose -> roseAccentColor
-    ColorSource.Graphite -> graphiteAccentColor
+    else -> presetAccentColorOf(source) ?: defaultAccentColor
 }
 
 fun dynamicAccentColorOf(
@@ -246,6 +333,20 @@ fun colorPaletteOf(
     materialAccentColor: Color?,
     sampleBitmap: Bitmap?
 ): ColorPalette {
+    if (source == ColorSource.Spotify) {
+        return if (isDark) spotifyDarkPalette else spotifyLightPalette
+    }
+
+    if (source == ColorSource.Crimson) {
+        return if (isDark) crimsonDarkPalette else crimsonLightPalette
+    }
+
+    if (source == ColorSource.Auto) {
+        val accent = materialAccentColor?.takeIf { it.alpha > 0f }
+            ?: autoFallbackAccent
+        return if (isDark) autoDarkPalette(accent) else autoLightPalette(accent)
+    }
+
     val accentColor = accentColorOf(
         source = source,
         isDark = isDark,
@@ -259,7 +360,7 @@ fun colorPaletteOf(
 
 inline val ColorPalette.isPureBlack get() = background0 == Color.Black
 inline val ColorPalette.collapsedPlayerProgressBar
-    get() = if (isPureBlack) defaultDarkPalette.background0 else background2
+    get() = if (isPureBlack) Color(0xff242424) else background2
 inline val ColorPalette.favoritesIcon get() = if (isDefault) red else accent
 inline val ColorPalette.shimmer get() = if (isDefault) Color(0xff838383) else accent
 inline val ColorPalette.surface get() = if (isPureBlack) Color(0xff272727) else background2

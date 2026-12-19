@@ -1432,17 +1432,26 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                         Innertube.player(PlayerBody(videoId = mediaId))
                     }?.getOrNull()
                     val youtubeFormat = body?.streamingData?.highestQualityFormat
+                    // Innertube sometimes still hands out a direct URL when
+                    // yt-dlp is blocked by a bot check.
+                    val directFormat = body?.streamingData?.adaptiveFormats
+                        ?.filter { it.url != null }
+                        ?.let { formats ->
+                            formats.find { it.itag == 251 || it.itag == 140 }
+                                ?: formats.maxByOrNull { it.bitrate ?: 0L }
+                        }
 
                     val info = runCatching {
                         Dependencies.runDownload(mediaId)
                     }.mapCatching {
                         YouTubeDLResponse.fromString(it)
                     }.also { it.exceptionOrNull()?.printStackTrace() }.getOrNull()
-                    if (info?.id != mediaId) throw VideoIdMismatchException()
-                    val format = info.formats?.firstOrNull { it.formatId == info.formatId }
+                    if (info != null && info.id != mediaId) throw VideoIdMismatchException()
+                    val format = info?.formats?.firstOrNull { it.formatId == info.formatId }
 
-                    val uri =
-                        runCatching { info.url?.toUri() }.getOrNull() ?: throw UnplayableException()
+                    val uri = info?.url?.toUri()
+                        ?: directFormat?.url?.toUri()
+                        ?: throw UnplayableException()
 
                     val mediaItem = runCatching {
                         runBlocking(Dispatchers.IO) { findMediaItem(mediaId) }
@@ -1469,11 +1478,12 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                             Database.insert(
                                 Format(
                                     songId = mediaId,
-                                    itag = info.formatId?.toIntOrNull(),
-                                    mimeType = youtubeFormat?.mimeType,
-                                    bitrate = format?.abr?.let { it * 1000 }?.toLong(),
+                                    itag = info?.formatId?.toIntOrNull() ?: directFormat?.itag,
+                                    mimeType = youtubeFormat?.mimeType ?: directFormat?.mimeType,
+                                    bitrate = (format?.abr?.let { it * 1000 })?.toLong()
+                                        ?: directFormat?.bitrate,
                                     loudnessDb = body?.playerConfig?.audioConfig?.normalizedLoudnessDb,
-                                    contentLength = info.fileSize,
+                                    contentLength = info?.fileSize ?: directFormat?.contentLength,
                                     lastModified = youtubeFormat?.lastModified
                                 )
                             )
@@ -1482,13 +1492,13 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
 
                     uriCache.push(
                         key = mediaId,
-                        meta = info.fileSize,
+                        meta = info?.fileSize ?: directFormat?.contentLength,
                         uri = uri
                     )
 
                     dataSpec
                         .withUri(uri)
-                        .ranged(info.fileSize)
+                        .ranged(info?.fileSize ?: directFormat?.contentLength)
                 }
             }
         }.handleUnknownErrors {

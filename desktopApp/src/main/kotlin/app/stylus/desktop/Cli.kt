@@ -16,6 +16,12 @@ import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import kotlin.system.exitProcess
 
+internal fun handleVersion(args: Array<String>): Boolean {
+    if ("--version" !in args) return false
+    println(DesktopInfo.version)
+    return true
+}
+
 internal fun handleSearch(args: Array<String>): Boolean {
     val query = argValue(args, "--search") ?: return false
 

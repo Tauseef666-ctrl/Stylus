@@ -16,6 +16,8 @@ enum class ThumbnailRoundness(val dp: Dp) {
 }
 
 enum class ColorSource {
+    Spotify,
+    Auto,
     Default,
     Dynamic,
     MaterialYou,
@@ -23,7 +25,11 @@ enum class ColorSource {
     Amber,
     Ocean,
     Rose,
-    Graphite
+    Graphite,
+    Crimson,
+    Violet,
+    Sunset,
+    Lime
 }
 
 enum class ColorMode {

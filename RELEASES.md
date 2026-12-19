@@ -52,7 +52,7 @@ set and library; the desktop application adds:
   artist cooldown, duplicate-upload filtering, discovery picks, endless refill
 - Compose Desktop application for Linux and Windows with search, local music
   library folders, playlists, offline download cache, synced LRCLIB lyrics,
-  five themes and persistent settings/queue
+  ten themes, persistent settings/queue and the original ViTune desktop layout
 - Android keeps the full upstream library and adds the Stylus theme presets
   and smart radio autoplay setting
 - yt-dlp + Deno stream resolution with optional cookies

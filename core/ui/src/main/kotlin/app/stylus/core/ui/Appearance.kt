@@ -47,6 +47,16 @@ inline fun rememberAppearance(
     mutableStateOf(provide(isDark))
 }
 
+fun resolveIsDark(
+    source: ColorSource,
+    mode: ColorMode,
+    systemDark: Boolean
+) = if (source == ColorSource.Auto) {
+    systemDark
+} else {
+    mode == ColorMode.Dark || (mode == ColorMode.System && systemDark)
+}
+
 @Composable
 fun appearance(
     source: ColorSource,
@@ -59,8 +69,8 @@ fun appearance(
     thumbnailRoundness: Dp,
     isSystemInDarkTheme: Boolean = isSystemInDarkTheme()
 ): Appearance {
-    val isDark = remember(mode, isSystemInDarkTheme) {
-        mode == ColorMode.Dark || (mode == ColorMode.System && isSystemInDarkTheme)
+    val isDark = remember(source, mode, isSystemInDarkTheme) {
+        resolveIsDark(source, mode, isSystemInDarkTheme)
     }
 
     val colorPalette = rememberSaveable(

@@ -13,6 +13,7 @@ import androidx.compose.ui.window.rememberWindowState
 import app.stylus.desktop.ui.StylusApp
 
 fun main(args: Array<String>) {
+    if (handleVersion(args)) return
     if (handleSearch(args)) return
     if (handleRadio(args)) return
     if (handleRelated(args)) return
@@ -31,7 +32,7 @@ fun main(args: Array<String>) {
 
 private fun startGui(smokeTest: Boolean) {
     application {
-        val windowState = rememberWindowState(width = 1180.dp, height = 800.dp)
+        val windowState = rememberWindowState(width = 1320.dp, height = 840.dp)
         val windowRef = remember { mutableStateOf<ComposeWindow?>(null) }
         var trayAvailable by remember { mutableStateOf(false) }
 
@@ -44,7 +45,7 @@ private fun startGui(smokeTest: Boolean) {
                 }
             },
             state = windowState,
-            title = "Stylus"
+            title = "${DesktopInfo.APP_NAME} ${DesktopInfo.version}"
         ) {
             SideEffect { windowRef.value = window }
 

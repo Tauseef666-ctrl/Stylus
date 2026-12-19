@@ -10,18 +10,28 @@ import app.stylus.core.ui.Darkness
 import app.stylus.core.ui.ThumbnailRoundness
 
 object AppearancePreferences : GlobalPreferencesHolder() {
-    var colorSource by enum(
+    private val defaultColorSource = getString("colorSource", null)?.let {
+        runCatching { ColorSource.valueOf(it) }.getOrNull()
+    } ?: if (getString("colorPaletteName", null) == null) {
+        ColorSource.Auto
+    } else {
         when (OldPreferences.oldColorPaletteName) {
             ColorPaletteName.Default, ColorPaletteName.PureBlack -> ColorSource.Default
             ColorPaletteName.Dynamic, ColorPaletteName.AMOLED -> ColorSource.Dynamic
             ColorPaletteName.MaterialYou -> ColorSource.MaterialYou
         }
-    )
+    }
+
+    var colorSource by enum(defaultColorSource)
     var colorMode by enum(
-        when (OldPreferences.oldColorPaletteMode) {
-            ColorPaletteMode.Light -> ColorMode.Light
-            ColorPaletteMode.Dark -> ColorMode.Dark
-            ColorPaletteMode.System -> ColorMode.System
+        if (getString("colorMode", null) == null && getString("colorPaletteMode", null) == null) {
+            ColorMode.System
+        } else {
+            when (OldPreferences.oldColorPaletteMode) {
+                ColorPaletteMode.Light -> ColorMode.Light
+                ColorPaletteMode.Dark -> ColorMode.Dark
+                ColorPaletteMode.System -> ColorMode.System
+            }
         }
     )
     var darkness by enum(

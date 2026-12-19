@@ -27,6 +27,8 @@ dependencies {
     implementation(libs.compose.ui.fonts)
     implementation(libs.compose.material3)
     implementation(libs.palette)
+
+    testImplementation(kotlin("test-junit"))
 }
 
 kotlin {

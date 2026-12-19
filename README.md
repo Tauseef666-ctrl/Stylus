@@ -16,7 +16,7 @@ upstream copyright notices and GPL-3.0 licensing remain in place.
 
 ## Desktop preview
 
-| Local library | Playing with queue + lyrics |
+| Local library | Local playback |
 | --- | --- |
 | ![Local library](docs/screenshots/desktop-library.png) | ![Playing](docs/screenshots/desktop-playing.png) |
 | **Playlists** | **Search** |
@@ -26,7 +26,7 @@ upstream copyright notices and GPL-3.0 licensing remain in place.
 
 | Platform | Artifact | Status |
 | --- | --- | --- |
-| Android | APK (arm64-v8a, x86_64) | Upstream features, smart radio autoplay, Stylus themes |
+| Android | APK (arm64-v8a, x86_64) | Upstream features, smart radio autoplay, Auto phone theme + Stylus themes |
 | Linux x86_64 | `.tar.gz` and `.deb` | Search, libraries, playlists, offline cache, radio, lyrics, themes |
 | Windows x86_64 | `.zip` and `.msi` | Same desktop build; needs manual testing |
 | Web / WASM | — | Planned |
@@ -64,7 +64,11 @@ The desktop app supports:
 - Offline cache: download songs to the local cache and play them from disk
   next time (shown with a saved icon in track lists)
 - Synced LRCLIB lyrics with line highlighting and auto-scroll
-- Five themes (Midnight, Amber, Ocean, Rose, Graphite)
+- Ten themes: Spotify (default), Crimson, Violet, Sunset, Lime, Midnight,
+  Amber, Ocean, Rose and Graphite
+- Original ViTune desktop layout: header with theme picker, Search/Library/
+  Playlists tabs, search row, content pane, right-hand now-playing sidebar and
+  a bottom player bar with shuffle, repeat and volume controls
 - Stream resolution through yt-dlp (with Deno for JavaScript challenges)
 - Playback through FFmpeg and Java Sound
 - Optional cookies for age-restricted or bot-checked requests
@@ -80,9 +84,16 @@ Windows media-key/SMTC integration is still on the [roadmap](./todo.txt).
 Upstream appearance, layout and player options are all preserved: Material You
 and dynamic color, light/dark/AMOLED modes, fonts, thumbnail roundness, hideable
 home/settings tabs, player layouts, seek bar styles, lyrics options and more.
-Stylus adds five hand-picked theme presets (Midnight, Amber, Ocean, Rose,
-Graphite) to **Settings → Appearance → Accent color source**, matching the
-desktop themes.
+Stylus adds ten theme presets (Spotify, Crimson, Violet, Sunset, Lime, Midnight,
+Amber, Ocean, Rose, Graphite) to **Settings → Appearance → Accent color
+source**, matching the desktop themes.
+
+**Auto (phone)** is the default on fresh installs: it follows the phone's
+system light or dark mode and pulls the live wallpaper accent (Material You) so
+Stylus matches the rest of the phone UI. On dark mode it uses deep black
+surfaces, and when the system accent is unavailable it falls back to
+red-on-black (Crimson). Pick **Crimson** if you want that red/black look
+permanently regardless of the phone's system theme.
 
 ## Installation
 

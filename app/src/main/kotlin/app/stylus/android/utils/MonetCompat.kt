@@ -7,7 +7,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import app.stylus.core.ui.ColorPalette
-import app.stylus.core.ui.defaultLightPalette
+import app.stylus.core.ui.crimsonDarkPalette
 import com.kieronquinn.monetcompat.core.MonetCompat
 import kotlinx.coroutines.launch
 
@@ -26,7 +26,7 @@ inline fun MonetCompat.invokeOnReady(
     }
 }
 
-fun MonetCompat.setDefaultPalette(palette: ColorPalette = defaultLightPalette) {
+fun MonetCompat.setDefaultPalette(palette: ColorPalette = crimsonDarkPalette) {
     defaultAccentColor = palette.accent.toArgb()
     defaultBackgroundColor = palette.background0.toArgb()
     defaultPrimaryColor = palette.background1.toArgb()

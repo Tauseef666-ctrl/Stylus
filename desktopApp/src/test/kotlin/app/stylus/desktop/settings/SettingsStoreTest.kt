@@ -17,6 +17,9 @@ class SettingsStoreTest {
                 themeKey = "amber",
                 autoplay = false,
                 sidebarVisible = false,
+                volume = 0.42f,
+                shuffle = true,
+                repeatMode = "one",
                 queue = listOf(
                     Song(id = "one", title = "One"),
                     Song(id = "two", title = "Two", artistsText = "Artist")
@@ -46,6 +49,7 @@ class SettingsStoreTest {
         try {
             val missing = SettingsStore(directory.resolve("missing.properties"))
             assertEquals(DesktopSettings(), missing.load())
+            assertEquals("spotify", missing.load().themeKey)
 
             val corrupt = directory.resolve("corrupt.properties")
             Files.writeString(corrupt, "theme=ocean\nqueue=[not json\nqueueIndex=9\n")
