@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en" data-ink="spotify">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stylus — YouTube Music for Android, Linux and Windows</title>
+  <meta name="description" content="Stylus is a free, open-source YouTube Music client for Android, Linux and Windows. Smart radio, local library, playlists, offline cache, synced lyrics and ten themes. Download 1.0.1.">
+  <link rel="canonical" href="https://tauseef666-ctrl.github.io/Stylus/">
+  <meta name="theme-color" content="#1db954" id="meta-theme-color">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Stylus — One music player, pressed for three platforms">
+  <meta property="og:description" content="A free, open-source YouTube Music client for Android, Linux and Windows. Download Stylus 1.0.1.">
+  <meta property="og:url" content="https://tauseef666-ctrl.github.io/Stylus/">
+  <meta property="og:image" content="https://tauseef666-ctrl.github.io/Stylus/screenshots/desktop-playing.png">
+  <meta property="og:image:alt" content="Stylus desktop app playing Paper Planes by Aurora, with queue and radio controls in the sidebar.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://tauseef666-ctrl.github.io/Stylus/screenshots/desktop-playing.png">
+  <link rel="icon" href="assets/stylus-mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/archivo-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/site.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Stylus",
+    "version": "1.0.1",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Android, Linux, Windows",
+    "description": "A free, open-source YouTube Music client for Android, Linux and Windows with smart radio, local library, playlists, offline cache, synced lyrics and ten themes.",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "downloadUrl": "https://github.com/Tauseef666-ctrl/Stylus/releases/tag/v1.0.1",
+    "url": "https://tauseef666-ctrl.github.io/Stylus/",
+    "screenshot": "https://tauseef666-ctrl.github.io/Stylus/screenshots/desktop-playing.png"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M12 3v13m0 0 4.5-4.5M12 16l-4.5-4.5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24">
+      <path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15m0 0-5-5m5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+    </symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Stylus, back to top">
+        <img src="assets/stylus-mark.svg" width="40" height="40" alt="">
+        <span class="brand-word">Stylus</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#themes">Themes</a>
+        <a href="#desktop">Desktop</a>
+        <a href="#download">Download</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-link" href="https://github.com/Tauseef666-ctrl/Stylus">GitHub <svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></a>
+        <a class="btn header-cta" href="#download">Get 1.0.1</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="ink-bar" role="group" aria-label="Preview the app's ten theme inks on this site">
+    <button class="ink-hit" type="button" data-ink-pick="spotify" aria-label="Use Spotify ink (#1db954)" aria-pressed="true" style="--chip:#1db954"></button>
+    <button class="ink-hit" type="button" data-ink-pick="crimson" aria-label="Use Crimson ink (#ff3b30)" aria-pressed="false" style="--chip:#ff3b30"></button>
+    <button class="ink-hit" type="button" data-ink-pick="violet" aria-label="Use Violet ink (#a78bfa)" aria-pressed="false" style="--chip:#a78bfa"></button>
+    <button class="ink-hit" type="button" data-ink-pick="sunset" aria-label="Use Sunset ink (#ff9f43)" aria-pressed="false" style="--chip:#ff9f43"></button>
+    <button class="ink-hit" type="button" data-ink-pick="lime" aria-label="Use Lime ink (#a3e635)" aria-pressed="false" style="--chip:#a3e635"></button>
+    <button class="ink-hit" type="button" data-ink-pick="midnight" aria-label="Use Midnight ink (#8ab4f8)" aria-pressed="false" style="--chip:#8ab4f8"></button>
+    <button class="ink-hit" type="button" data-ink-pick="amber" aria-label="Use Amber ink (#e7be63)" aria-pressed="false" style="--chip:#e7be63"></button>
+    <button class="ink-hit" type="button" data-ink-pick="ocean" aria-label="Use Ocean ink (#5fd3c4)" aria-pressed="false" style="--chip:#5fd3c4"></button>
+    <button class="ink-hit" type="button" data-ink-pick="rose" aria-label="Use Rose ink (#f08ca8)" aria-pressed="false" style="--chip:#f08ca8"></button>
+    <button class="ink-hit" type="button" data-ink-pick="graphite" aria-label="Use Graphite ink (#d7dce3)" aria-pressed="false" style="--chip:#d7dce3"></button>
+  </div>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <span class="reg-mark reg-a" aria-hidden="true"></span>
+      <span class="reg-mark reg-b" aria-hidden="true"></span>
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-head">
+            <h1 id="hero-title">Stylus</h1>
+            <p class="hero-offer">One music player, pressed for <span class="ink-mark">Android, Linux and Windows.</span></p>
+          </div>
+
+          <div class="hero-rail">
+            <p class="hero-intro">A free, open-source YouTube Music client. Search and stream, keep a local library, download tracks for offline listening, follow synced lyrics, and let smart radio keep the music going.</p>
+
+            <div class="ink-current" aria-live="polite">
+              <span class="mono-label">Site ink</span>
+              <span class="ink-name" data-ink-label>Spotify</span>
+            </div>
+
+            <div class="edition-picker" role="group" aria-label="Download Stylus 1.0.1">
+              <div class="edition">
+                <div class="edition-head">
+                  <h2 class="edition-name">Android</h2>
+                  <span class="edition-spec">Universal APK · 32.5 MB</span>
+                </div>
+                <div class="edition-links">
+                  <a class="btn" href="https://github.com/Tauseef666-ctrl/Stylus/releases/download/v1.0.1/stylus-1.0.1-android-universal.apk">Download APK <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg></a>
+                </div>
+              </div>
+              <div class="edition">
+                <div class="edition-head">
+                  <h2 class="edition-name">Linux</h2>
+                  <span class="edition-spec">.deb 155.5 MB · .tar.gz 182.8 MB</span>
+                </div>
+                <div class="edition-links">
+                  <a class="btn" href="https://github.com/Tauseef666-ctrl/Stylus/releases/download/v1.0.1/stylus-1.0.1-linux-x86_64.deb">Download .deb <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg></a>
+                  <a class="text-link" href="https://github.com/Tauseef666-ctrl/Stylus/releases/download/v1.0.1/stylus-1.0.1-linux-x86_64.tar.gz">.tar.gz <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg></a>
+                </div>
+              </div>
+              <div class="edition">
+                <div class="edition-head">
+                  <h2 class="edition-name">Windows</h2>
+                  <span class="edition-spec">.msi 208.6 MB · .zip 210.3 MB</span>
+                </div>
+                <div class="edition-links">
+                  <a class="btn" href="https://github.com/Tauseef666-ctrl/Stylus/releases/download/v1.0.1/stylus-1.0.1-windows-x86_64.msi">Download .msi <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg></a>
+                  <a class="text-link" href="https://github.com/Tauseef666-ctrl/Stylus/releases/download/v1.0.1/stylus-1.0.1-windows-x86_64.zip">.zip <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg></a>
+                </div>
+              </div>
+            </div>
+
+            <p class="hero-meta">Version 1.0.1. <a class="quiet-link" href="https://github.com/Tauseef666-ctrl/Stylus/releases/tag/v1.0.1">All files, release notes and SHA256SUMS <svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></a></p>
+          </div>
+
+          <figure class="hero-plate plate">
+            <div class="plate-stage">
+              <div class="plate-media">
+                <img src="screenshots/desktop-playing.png" width="1368" height="888" fetchpriority="high" alt="Stylus desktop app playing Paper Planes by Aurora, with the queue and autoplay radio controls in the now-playing sidebar.">
+              </div>
+            </div>
+            <figcaption><span class="plate-no">Plate 01</span> Desktop app: Paper Planes playing, with the queue and autoplay radio in the right sidebar. Real capture, Linux build.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section search-radio" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="features-title">Find it. Then let smart radio take over.</h2>
+          <p>Search YouTube Music from the desktop app and play, queue, add to a playlist or download any result. Press the radio button on a track and Stylus builds a varied mix instead of looping the same seed.</p>
+        </div>
+
+        <div class="feature-grid">
+          <figure class="plate">
+            <div class="plate-stage">
+              <div class="plate-media">
+                <img src="screenshots/desktop-search.png" width="1368" height="888" loading="lazy" alt="Stylus desktop search results for Zeher, with radio, download, add to playlist and play actions on every row.">
+              </div>
+            </div>
+            <figcaption><span class="plate-no">Plate 02</span> Desktop search results for “Zeher”, with radio, download, add and play actions on each row.</figcaption>
+          </figure>
+
+          <div class="ledger">
+            <h3>How the mix stays varied</h3>
+            <ul class="ledger-list">
+              <li>
+                <span class="ledger-label">Blend</span>
+                <p>Related tracks from the current song and the last few played.</p>
+              </li>
+              <li>
+                <span class="ledger-label">Cooldown</span>
+                <p>Same-artist, same-album and similar-length boosts, with an artist cooldown so the mix moves on.</p>
+              </li>
+              <li>
+                <span class="ledger-label">No doubles</span>
+                <p>Avoids repeats and treats different uploads of the same song as one track.</p>
+              </li>
+              <li>
+                <span class="ledger-label">Cleaner picks</span>
+                <p>Filters low-quality lyric and karaoke uploads, and slips in an occasional discovery pick.</p>
+              </li>
+              <li>
+                <span class="ledger-label">Local seeds</span>
+                <p>Local tracks from Android or the desktop library can start a radio mix too.</p>
+              </li>
+            </ul>
+            <p class="ledger-note">Desktop: the radio button on any result, or <strong>Start fresh radio mix</strong> in the sidebar. Android: <strong>Start radio</strong>, plus <strong>Smart radio autoplay</strong>, on by default.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark-band library" id="library" aria-labelledby="library-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="library-title">Your library stays on your machine.</h2>
+          <p>Point Stylus at your music folders, build playlists from search results or local tracks, and cache songs for offline listening. Saved tracks carry a mark in track lists, so you know they will play from disk.</p>
+        </div>
+
+        <div class="library-grid">
+          <figure class="plate library-plate">
+            <div class="plate-stage">
+              <div class="plate-media">
+                <img src="screenshots/desktop-library.png" width="1368" height="888" loading="lazy" alt="Stylus local library showing eight scanned tracks from two folders, with tabs for Search, Library and Playlists.">
+              </div>
+            </div>
+            <figcaption><span class="plate-no">Plate 03</span> Local library: eight tracks scanned from two folders, with local, search and offline marks.</figcaption>
+          </figure>
+
+          <figure class="plate playlists-plate">
+            <div class="plate-stage">
+              <div class="plate-media">
+                <img src="screenshots/desktop-playlists.png" width="1368" height="888" loading="lazy" alt="Stylus playlists view showing Midnight Mix and Focus Session, with controls to create a playlist and play all tracks.">
+              </div>
+            </div>
+            <figcaption><span class="plate-no">Plate 04</span> Playlists: Midnight Mix and Focus Session, with create and per-track actions.</figcaption>
+          </figure>
+        </div>
+
+        <ul class="library-facts">
+          <li>
+            <h3>Local library</h3>
+            <p>Scan MP3, M4A, AAC, FLAC, WAV, OGG, OPUS, WEBM and WMA files from folders you choose.</p>
+          </li>
+          <li>
+            <h3>Playlists</h3>
+            <p>Create or delete playlists, add tracks from search or the local library, play a playlist and remove tracks.</p>
+          </li>
+          <li>
+            <h3>Offline cache</h3>
+            <p>Download songs to the local cache and play them from disk next time; saved tracks are marked in track lists.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section lyrics" id="lyrics" aria-labelledby="lyrics-title">
+      <div class="wrap">
+        <div class="lyrics-grid">
+          <div class="lyrics-copy">
+            <h2 id="lyrics-title">Lyrics that keep up.</h2>
+            <p>Stylus pulls lyrics from LRCLIB and follows the track: the current line is highlighted and the page scrolls with playback. On desktop the lyrics live in the now-playing sidebar; on Android they appear in the player.</p>
+            <ul class="check-list">
+              <li>Full lyrics, not a preview: synced lines highlight and auto-scroll.</li>
+              <li>Plain lyrics still show when a track has no synced timing.</li>
+              <li>Working on both the desktop app and Android in 1.0.1.</li>
+            </ul>
+          </div>
+
+          <figure class="plate plate-android">
+            <div class="plate-stage">
+              <div class="plate-media">
+                <img src="screenshots/android-lyrics.png" width="1920" height="1080" loading="lazy" alt="Stylus Android player in landscape showing full synced lyrics for Zeher by Jvstsavin and Praagya while playback is running.">
+              </div>
+            </div>
+            <figcaption><span class="plate-no">Plate 05</span> Android player in landscape, captured on the test emulator: synced lyrics for “Zeher” while the track plays.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section themes" id="themes" aria-labelledby="themes-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="themes-title">Ten inks. Press one.</h2>
+          <p>Stylus ships ten theme presets across Android and desktop. Press any swatch here and the site re-inks with the same accent, so you can try the palette before choosing it in Settings. Spotify is the desktop default.</p>
+        </div>
+
+        <div class="auto-note">
+          <span class="auto-chip" aria-hidden="true"></span>
+          <p><strong>Auto (phone)</strong> is the default on fresh Android installs: it follows the phone’s light or dark mode and live wallpaper accent, and falls back to Crimson red-on-black when no system accent is available. The ten presets sit alongside it under <strong>Settings → Appearance → Accent color source</strong>.</p>
+        </div>
+
+        <p class="theme-status" aria-live="polite">Site ink: <span class="ink-name" data-ink-label>Spotify</span></p>
+
+        <div class="swatch-grid" role="group" aria-label="Choose the site ink">
+          <button class="swatch" type="button" data-ink-pick="spotify" aria-pressed="true" style="--chip:#1db954">
+            <span class="swatch-chip"></span>
+            <span class="swatch-info"><span class="swatch-name">Spotify</span><span class="swatch-hex">#1DB954</span><span class="swatch-badge">In use</span></span>
+          </button>
+          <button class="swatch" type="button" data-ink-pick="crimson" aria-pressed="false" style="--chip:#ff3b30">
+            <span class="swatch-chip"></span>
+            <span class="swatch-info"><span class="swatch-name">Crimson</span><span class="swatch-hex">#FF3B30</span><span class="swatch-badge">In use</span></span>
+          </button>
+          <button class="swatch" type="button" data-ink-pick="violet" aria-pressed="false" style="--chip:#a78bfa">
+            <span class="swatch-chip"></span>
+            <span class="swatch-info"><span class="swatch-name">Violet</span><span class="swatch-hex">#A78BFA</span><span class="swatch-badge">In use</span></span>
+          </button>
+          <button class="swatch" type="button" data-ink-pick="sunset" aria-pressed="false" style="--chip:#ff9f43">
+            <span class="swatch-chip"></span>
+            <span class="swatch-info"><span class="swatch-name">Sunset</span><span class="swatch-hex">#FF9F43</span><span class="swatch-badge">In use</span></span>
+          </button>
+          <button class="swatch" type="button" data-ink-pick="lime" aria-pressed="false" style="--chip:#a3e635">
+            <span class="swatch-chip"></span>
+            <span class="swatch-info"><span class="swatch-name">Lime</span><span class="swatch-hex">#A3E635</span><span class="swatch-badge">In use</span></span>
+          </button>
+          <button class="swatch" type="button" data-ink-pick="midnight" aria-pressed="false" style="--chip:#8ab4f8">
+            <span class="swatch-chip"></span>
+            <span class="swatch-info"><span class="swatch-name">Midnight</span><span class="swatch-hex">#8AB4F8</span><span class="swatch-badge">In use</span></span>
+          </button>
+          <button class="swatch" type="button" data-ink-pick="amber" aria-pressed="false" style="--chip:#e7be63">
+            <span class="swatch-chip"></span>
+            <span class="swatch-info"><span class="swatch-name">Amber</span><span class="swatch-hex">#E7BE63</span><span class="swatch-badge">In use</span></span>
+          </button>
+          <button class="swatch" type="button" data-ink-pick="ocean" aria-pressed="false" style="--chip:#5fd3c4">
+            <span class="swatch-chip"></span>
+            <span class="swatch-info"><span class="swatch-name">Ocean</span><span class="swatch-hex">#5FD3C4</span><span class="swatch-badge">In use</span></span>
+          </button>
+          <button class="swatch" type="button" data-ink-pick="rose" aria-pressed="false" style="--chip:#f08ca8">
+            <span class="swatch-chip"></span>
+            <span class="swatch-info"><span class="swatch-name">Rose</span><span class="swatch-hex">#F08CA8</span><span class="swatch-badge">In use</span></span>
+          </button>
+          <button class="swatch" type="button" data-ink-pick="graphite" aria-pressed="false" style="--chip:#d7dce3">
+            <span class="swatch-chip"></span>
+            <span class="swatch-info"><span class="swatch-name">Graphite</span><span class="swatch-hex">#D7DCE3</span><span class="swatch-badge">In use</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section desktop-android" id="desktop" aria-labelledby="desktop-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="desktop-title">A real desktop app. The Android layout, untouched.</h2>
+          <p>The desktop build follows the original ViTune layout rather than wrapping a web page. The Android build keeps the upstream screen structure and adds the shared radio engine, the same themes and the 1.0.1 playback and lyric fixes.</p>
+        </div>
+
+        <div class="os-grid">
+          <div class="os-col">
+            <h3>Desktop · Linux and Windows</h3>
+            <dl class="spec-list">
+              <div>
+                <dt>Original layout</dt>
+                <dd>Header with theme picker, Search / Library / Playlists tabs, search row, content pane, right-hand now-playing sidebar, and a bottom player bar with shuffle, repeat and volume.</dd>
+              </div>
+              <div>
+                <dt>Media controls</dt>
+                <dd>MPRIS2 on Linux: play, pause, stop, next and previous, seek, volume and track metadata in media widgets and the lock screen. Tray controls on Linux and Windows; closing the window keeps Stylus running in the tray.</dd>
+              </div>
+              <div>
+                <dt>Playback stack</dt>
+                <dd>Streams resolved with yt-dlp and Deno; playback through FFmpeg and Java Sound. yt-dlp, Deno and FFmpeg are bundled in the release packages.</dd>
+              </div>
+              <div>
+                <dt>Cookies, kept local</dt>
+                <dd>If YouTube asks Stylus to prove it is not a bot, drop a Netscape-format cookies file in the Stylus config folder or point <code>STYLUS_COOKIES</code> at it. Cookies never leave your machine.</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="os-col">
+            <h3>Android</h3>
+            <dl class="spec-list">
+              <div>
+                <dt>Upstream, preserved</dt>
+                <dd>Material You and dynamic color, light / dark / AMOLED modes, fonts, thumbnail roundness, hideable home and settings tabs, player layouts, seek bar styles and lyric options all remain from ViTune.</dd>
+              </div>
+              <div>
+                <dt>Auto (phone)</dt>
+                <dd>The fresh-install default follows the system light or dark mode and the live wallpaper accent, with a red-on-black Crimson fallback. The ten presets are available alongside it.</dd>
+              </div>
+              <div>
+                <dt>Radio and lyrics</dt>
+                <dd>Smart radio autoplay is on by default; <strong>Start radio</strong> works from local songs too. Synced lyrics load in the player, with full lyrics and retry handling in 1.0.1.</dd>
+              </div>
+              <div>
+                <dt>One APK</dt>
+                <dd>The signed universal APK includes both arm64-v8a and x86_64 native libraries for phones, tablets and emulators.</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section download-band" id="download" aria-labelledby="download-title">
+      <span class="reg-mark reg-c" aria-hidden="true"></span>
+      <div class="wrap">
+        <div class="download-head">
+          <h2 id="download-title">Download Stylus 1.0.1</h2>
+          <p>Every file comes from the signed release workflow for v1.0.1. Free and open source under GPL-3.0.</p>
+        </div>
+
+        <ul class="editions">
+          <li class="edition-row">
+            <h3 class="edition-platform">Android</h3>
+            <p class="edition-files">Universal APK · arm64-v8a + x86_64<br><span>Signed; install directly on your phone or tablet.</span></p>
+            <p class="edition-size">32.5 MB</p>
+            <div class="edition-actions">
+              <a class="btn btn-dark" href="https://github.com/Tauseef666-ctrl/Stylus/releases/download/v1.0.1/stylus-1.0.1-android-universal.apk">Download APK <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg></a>
+            </div>
+          </li>
+          <li class="edition-row">
+            <h3 class="edition-platform">Linux</h3>
+            <p class="edition-files">Debian .deb or portable .tar.gz<br><span>Bundles yt-dlp, Deno and static FFmpeg; MPRIS2 and tray included.</span></p>
+            <p class="edition-size">155.5 MB<br>182.8 MB</p>
+            <div class="edition-actions">
+              <a class="btn btn-dark" href="https://github.com/Tauseef666-ctrl/Stylus/releases/download/v1.0.1/stylus-1.0.1-linux-x86_64.deb">Download .deb <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg></a>
+              <a class="text-link dark-link" href="https://github.com/Tauseef666-ctrl/Stylus/releases/download/v1.0.1/stylus-1.0.1-linux-x86_64.tar.gz">.tar.gz <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg></a>
+            </div>
+          </li>
+          <li class="edition-row">
+            <h3 class="edition-platform">Windows</h3>
+            <p class="edition-files">.msi installer or portable .zip<br><span>CI-built with the bundled tools; not yet manually tested on physical Windows hardware.</span></p>
+            <p class="edition-size">208.6 MB<br>210.3 MB</p>
+            <div class="edition-actions">
+              <a class="btn btn-dark" href="https://github.com/Tauseef666-ctrl/Stylus/releases/download/v1.0.1/stylus-1.0.1-windows-x86_64.msi">Download .msi <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg></a>
+              <a class="text-link dark-link" href="https://github.com/Tauseef666-ctrl/Stylus/releases/download/v1.0.1/stylus-1.0.1-windows-x86_64.zip">.zip <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg></a>
+            </div>
+          </li>
+        </ul>
+
+        <div class="install-grid">
+          <div class="install-col">
+            <h3>Android</h3>
+            <p>Download the universal APK and open it. Allow installs from this source when Android asks.</p>
+          </div>
+          <div class="install-col">
+            <h3>Linux</h3>
+            <pre><code>sudo apt install ./stylus-1.0.1-linux-x86_64.deb</code></pre>
+            <pre><code>tar -xzf stylus-1.0.1-linux-x86_64.tar.gz
+./Stylus/bin/Stylus</code></pre>
+          </div>
+          <div class="install-col">
+            <h3>Windows</h3>
+            <p>Run the .msi installer, or unpack the .zip and launch <code>Stylus\Stylus.exe</code>. The bundled <code>tools</code> folder holds yt-dlp, Deno and FFmpeg.</p>
+          </div>
+        </div>
+
+        <p class="download-note"><strong>Desktop playback note:</strong> YouTube can ask automated clients to prove they are not a bot. If playback stops, export browser cookies in Netscape format to <code>~/.config/stylus/cookies.txt</code> on Linux or <code>%APPDATA%\Stylus\cookies.txt</code> on Windows, or point <code>STYLUS_COOKIES</code> at the file. <a class="inline-link" href="https://github.com/Tauseef666-ctrl/Stylus/blob/port/cross-platform/README.md">Full setup and build notes</a>.</p>
+
+        <p class="download-links">
+          <a class="inline-link" href="https://github.com/Tauseef666-ctrl/Stylus/releases/download/v1.0.1/SHA256SUMS">SHA256SUMS</a>
+          <a class="inline-link" href="https://github.com/Tauseef666-ctrl/Stylus/releases/tag/v1.0.1">Release notes</a>
+          <a class="inline-link" href="https://github.com/Tauseef666-ctrl/Stylus">Source on GitHub</a>
+          <a class="inline-link" href="https://github.com/Tauseef666-ctrl/Stylus/issues">Report an issue</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Stylus, back to top">
+          <img src="assets/stylus-mark.svg" width="36" height="36" alt="">
+          <span class="brand-word">Stylus</span>
+        </a>
+        <p>A personal, cross-platform music player built on the open-source <a class="quiet-link" href="https://github.com/bartoostveen/ViTune">ViTune</a> project by bartoostveen and 25huizengek1.</p>
+      </div>
+      <div class="footer-links">
+        <h2 class="footer-heading">Project</h2>
+        <ul>
+          <li><a href="https://github.com/Tauseef666-ctrl/Stylus">GitHub repository</a></li>
+          <li><a href="https://github.com/Tauseef666-ctrl/Stylus/releases/tag/v1.0.1">Stylus 1.0.1 release</a></li>
+          <li><a href="https://github.com/Tauseef666-ctrl/Stylus/blob/port/cross-platform/LICENSE">GPL-3.0 license</a></li>
+          <li><a href="https://github.com/Tauseef666-ctrl/Stylus/blob/port/cross-platform/README.md">Readme and build notes</a></li>
+          <li><a href="https://github.com/Tauseef666-ctrl/Stylus/issues">Issues</a></li>
+        </ul>
+      </div>
+      <div class="footer-credits">
+        <h2 class="footer-heading">Credits</h2>
+        <p>All upstream copyright notices remain in place. Logo, themes and desktop app are original to this fork. Not affiliated with YouTube or Google.</p>
+      </div>
+    </div>
+    <div class="wrap footer-base">
+      <p><span class="mono-label">Stylus 1.0.1</span> · GPL-3.0 · Android, Linux, Windows</p>
+      <p>The site uses the app’s ten theme inks.</p>
+    </div>
+  </footer>
+</body>
+</html>

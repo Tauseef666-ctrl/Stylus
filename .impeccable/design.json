@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T04:30:14Z",
+  "title": "Design System: Stylus",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Spotify Ink",
+        "canonical": "#1db954",
+        "tonalRamp": [
+          "#001d05",
+          "#003b14",
+          "#005c23",
+          "#007f34",
+          "#00a446",
+          "#4dc56c",
+          "#86e599",
+          "#c8ffd0"
+        ]
+      },
+      "ink-crimson": {
+        "role": "accent",
+        "displayName": "Crimson Ink",
+        "canonical": "#ff3b30",
+        "tonalRamp": [
+          "#340000",
+          "#610000",
+          "#920002",
+          "#c70005",
+          "#f4342a",
+          "#ff7c6d",
+          "#ffb6ab",
+          "#ffe9e5"
+        ]
+      },
+      "ink-violet": {
+        "role": "accent",
+        "displayName": "Violet Ink",
+        "canonical": "#a78bfa",
+        "tonalRamp": [
+          "#1b033f",
+          "#361969",
+          "#523393",
+          "#7051ba",
+          "#8f73dd",
+          "#ae97fa",
+          "#cec1ff",
+          "#efecff"
+        ]
+      },
+      "ink-sunset": {
+        "role": "accent",
+        "displayName": "Sunset Ink",
+        "canonical": "#ff9f43",
+        "tonalRamp": [
+          "#260f00",
+          "#492500",
+          "#713c00",
+          "#9b5500",
+          "#c77000",
+          "#e79345",
+          "#ffbb82",
+          "#ffeada"
+        ]
+      },
+      "ink-lime": {
+        "role": "accent",
+        "displayName": "Lime Ink",
+        "canonical": "#a3e635",
+        "tonalRamp": [
+          "#0e1b00",
+          "#223700",
+          "#385600",
+          "#507800",
+          "#699b00",
+          "#85be20",
+          "#acdf6c",
+          "#d7feab"
+        ]
+      },
+      "ink-midnight": {
+        "role": "accent",
+        "displayName": "Midnight Ink",
+        "canonical": "#8ab4f8",
+        "tonalRamp": [
+          "#021435",
+          "#122e5c",
+          "#284a82",
+          "#4369a7",
+          "#6289c9",
+          "#85abe7",
+          "#aecdff",
+          "#e5efff"
+        ]
+      },
+      "ink-amber": {
+        "role": "accent",
+        "displayName": "Amber Ink",
+        "canonical": "#e7be63",
+        "tonalRamp": [
+          "#1f1400",
+          "#3e2c00",
+          "#614700",
+          "#856300",
+          "#a98223",
+          "#c8a455",
+          "#e6c888",
+          "#ffedc6"
+        ]
+      },
+      "ink-ocean": {
+        "role": "accent",
+        "displayName": "Ocean Ink",
+        "canonical": "#5fd3c4",
+        "tonalRamp": [
+          "#001b18",
+          "#003833",
+          "#005850",
+          "#007a6f",
+          "#1d9d90",
+          "#59bdb0",
+          "#8eddd1",
+          "#c3fcf3"
+        ]
+      },
+      "ink-rose": {
+        "role": "accent",
+        "displayName": "Rose Ink",
+        "canonical": "#f08ca8",
+        "tonalRamp": [
+          "#300013",
+          "#56112b",
+          "#7c2946",
+          "#a14663",
+          "#c46782",
+          "#e48ba3",
+          "#ffb3c6",
+          "#ffe8ed"
+        ]
+      },
+      "ink-graphite": {
+        "role": "accent",
+        "displayName": "Graphite Ink",
+        "canonical": "#d7dce3",
+        "tonalRamp": [
+          "#141619",
+          "#2d3034",
+          "#484c51",
+          "#656a70",
+          "#85898f",
+          "#a6aab0",
+          "#c8ccd1",
+          "#eceff3"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Proof White",
+        "canonical": "#f4f4f1",
+        "tonalRamp": [
+          "#161615",
+          "#30302e",
+          "#4c4c49",
+          "#696967",
+          "#898986",
+          "#aaaaa7",
+          "#cbcbc9",
+          "#eeeeed"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Proof White Shade",
+        "canonical": "#e8e8e4",
+        "tonalRamp": [
+          "#161614",
+          "#30302d",
+          "#4c4c49",
+          "#696966",
+          "#898985",
+          "#aaaaa6",
+          "#ccccc9",
+          "#eeeeec"
+        ]
+      },
+      "ink-black": {
+        "role": "neutral",
+        "displayName": "Press Black",
+        "canonical": "#11110f",
+        "tonalRamp": [
+          "#161615",
+          "#30302e",
+          "#4c4c49",
+          "#696967",
+          "#898986",
+          "#aaaaa7",
+          "#cbcbc9",
+          "#eeeeed"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#56564f",
+        "tonalRamp": [
+          "#161613",
+          "#30302b",
+          "#4c4c46",
+          "#6a6a63",
+          "#898982",
+          "#aaaaa3",
+          "#ccccc6",
+          "#efefea"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#cacac4",
+        "tonalRamp": [
+          "#161613",
+          "#30302c",
+          "#4c4c47",
+          "#6a6a64",
+          "#898984",
+          "#aaaaa5",
+          "#ccccc7",
+          "#efefeb"
+        ]
+      },
+      "dark-soft": {
+        "role": "neutral",
+        "displayName": "Dark Band Soft",
+        "canonical": "#c6c4bb",
+        "tonalRamp": [
+          "#171612",
+          "#31302a",
+          "#4d4c44",
+          "#6b6961",
+          "#8b8981",
+          "#abaaa2",
+          "#cdcbc5",
+          "#f0eee9"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Dark Band Hairline",
+        "canonical": "#4b4a45",
+        "tonalRamp": [
+          "#171613",
+          "#30302c",
+          "#4d4c47",
+          "#6a6964",
+          "#8a8983",
+          "#aba9a4",
+          "#cccbc7",
+          "#efeeeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero wordmark 'Stylus' only; one per page."
+      },
+      "display-mobile": {
+        "displayName": "Display Mobile",
+        "purpose": "Hero wordmark clamp below 760px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings; balanced wrapping."
+      },
+      "headline-band": {
+        "displayName": "Headline Band",
+        "purpose": "The download band's larger headline."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Header and footer 'Stylus' lockup beside the logo mark."
+      },
+      "wordmark-mobile": {
+        "displayName": "Wordmark Mobile",
+        "purpose": "Compact header wordmark below 760px."
+      },
+      "title-xl": {
+        "displayName": "Title XL",
+        "purpose": "Platform names in the download rows."
+      },
+      "title-fluid": {
+        "displayName": "Title Fluid",
+        "purpose": "Desktop and Android column headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Ledger heading beside the search plate."
+      },
+      "title-sm": {
+        "displayName": "Title Small",
+        "purpose": "Library fact headings on the dark band."
+      },
+      "card-title": {
+        "displayName": "Card Title",
+        "purpose": "Edition names, swatch names, install-column headings."
+      },
+      "offer": {
+        "displayName": "Offer",
+        "purpose": "One-line hero offer beside the display wordmark."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Section intros and hero intro; 46\u201358ch measure."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base reading size (17px)."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "List copy, nav links, spec values, edition files, footer links."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Ledger notes, install instructions, credits, secondary spans."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Standard button labels."
+      },
+      "button-sm": {
+        "displayName": "Button Small",
+        "purpose": "Header CTA and hero edition buttons."
+      },
+      "compact": {
+        "displayName": "Compact",
+        "purpose": "Underlined mono text links and tight mobile header controls."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Mono uppercase technical labels, specs, captions, sizes, ink names."
+      },
+      "label-sm": {
+        "displayName": "Micro Label",
+        "purpose": "Swatch badge, spec-table terms, install command blocks."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Background/text and re-inking transitions."
+      },
+      {
+        "name": "dur-standard",
+        "value": "240ms",
+        "purpose": "Ink re-colour and button state transitions."
+      },
+      {
+        "name": "trim-march",
+        "value": "7s linear infinite",
+        "purpose": "Marching-dash trim on the selected ink segment and swatch; stops under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "nav-hide",
+        "value": "1100px"
+      },
+      {
+        "name": "stack",
+        "value": "960px"
+      },
+      {
+        "name": "gutter-mid",
+        "value": "820px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      },
+      {
+        "name": "gutter-narrow",
+        "value": "560px"
+      },
+      {
+        "name": "tight",
+        "value": "400px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Active ink fill with press-black text; the default download and commit action.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Download APK</a>",
+      "css": ".ds-btn-primary {\n  display: inline-flex; align-items: center; justify-content: center; gap: 8px;\n  min-height: 44px; padding: 0 16px;\n  border: 1.5px solid #11110f; border-radius: 0;\n  background: #1db954; color: #11110f;\n  font-family: \"Archivo\", \"Helvetica Neue\", Arial, sans-serif; font-size: 0.9rem; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap;\n  transition: background-color 240ms cubic-bezier(0.16, 1, 0.3, 1), color 240ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n.ds-btn-primary:hover { background: #11110f; color: #f4f4f1; }\n.ds-btn-primary:active { transform: translateY(1px); }\n.ds-btn-primary:focus-visible { outline: 2px solid #11110f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Dark Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "Press-black fill for use on the full-bleed ink band; inverts to paper on hover.",
+      "html": "<a class=\"ds-btn-dark\" href=\"#\">Download .deb</a>",
+      "css": ".ds-btn-dark {\n  display: inline-flex; align-items: center; justify-content: center; gap: 8px;\n  min-height: 44px; padding: 0 16px;\n  border: 1.5px solid #11110f; border-radius: 0;\n  background: #11110f; color: #f4f4f1;\n  font-family: \"Archivo\", \"Helvetica Neue\", Arial, sans-serif; font-size: 0.9rem; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap;\n  transition: background-color 240ms cubic-bezier(0.16, 1, 0.3, 1), color 240ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n.ds-btn-dark:hover { background: #f4f4f1; color: #11110f; }\n.ds-btn-dark:active { transform: translateY(1px); }\n.ds-btn-dark:focus-visible { outline: 2px solid #11110f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Header CTA",
+      "kind": "button",
+      "refersTo": "button-header-cta",
+      "description": "Compact primary button in the site header; 38px tall.",
+      "html": "<a class=\"ds-cta\" href=\"#download\">Get 1.0.1</a>",
+      "css": ".ds-cta {\n  display: inline-flex; align-items: center; justify-content: center;\n  min-height: 38px; padding: 0 14px;\n  border: 1.5px solid #11110f; border-radius: 0;\n  background: #1db954; color: #11110f;\n  font-family: \"Archivo\", \"Helvetica Neue\", Arial, sans-serif; font-size: 0.84rem; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap;\n  transition: background-color 240ms cubic-bezier(0.16, 1, 0.3, 1), color 240ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n.ds-cta:hover { background: #11110f; color: #f4f4f1; }\n.ds-cta:focus-visible { outline: 2px solid #11110f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "refersTo": "text-link",
+      "description": "Mono underlined secondary download link with a 44px hit area and 2px hover underline.",
+      "html": "<a class=\"ds-text-link\" href=\"#\">.tar.gz</a>",
+      "css": ".ds-text-link {\n  display: inline-flex; align-items: center; gap: 5px;\n  min-height: 44px; padding: 0 2px;\n  color: #11110f; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;\n  font-family: \"Spline Sans Mono\", \"SFMono-Regular\", Consolas, monospace; font-size: 0.8rem; font-weight: 600;\n}\n.ds-text-link:hover { text-decoration-thickness: 2px; }\n.ds-text-link:focus-visible { outline: 2px solid #11110f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Ink Bar",
+      "kind": "custom",
+      "refersTo": "ink-bar",
+      "description": "Signature full-bleed ten-ink horizon bar; the pressed segment carries a marching-dash trim.",
+      "html": "<div class=\"ds-ink-bar\" role=\"group\" aria-label=\"Theme ink\"><button class=\"ds-ink-hit\" type=\"button\" aria-pressed=\"true\" style=\"--chip:#1db954\" aria-label=\"Spotify ink\"></button><button class=\"ds-ink-hit\" type=\"button\" aria-pressed=\"false\" style=\"--chip:#ff3b30\" aria-label=\"Crimson ink\"></button><button class=\"ds-ink-hit\" type=\"button\" aria-pressed=\"false\" style=\"--chip:#a78bfa\" aria-label=\"Violet ink\"></button><button class=\"ds-ink-hit\" type=\"button\" aria-pressed=\"false\" style=\"--chip:#ff9f43\" aria-label=\"Sunset ink\"></button><button class=\"ds-ink-hit\" type=\"button\" aria-pressed=\"false\" style=\"--chip:#a3e635\" aria-label=\"Lime ink\"></button><button class=\"ds-ink-hit\" type=\"button\" aria-pressed=\"false\" style=\"--chip:#8ab4f8\" aria-label=\"Midnight ink\"></button><button class=\"ds-ink-hit\" type=\"button\" aria-pressed=\"false\" style=\"--chip:#e7be63\" aria-label=\"Amber ink\"></button><button class=\"ds-ink-hit\" type=\"button\" aria-pressed=\"false\" style=\"--chip:#5fd3c4\" aria-label=\"Ocean ink\"></button><button class=\"ds-ink-hit\" type=\"button\" aria-pressed=\"false\" style=\"--chip:#f08ca8\" aria-label=\"Rose ink\"></button><button class=\"ds-ink-hit\" type=\"button\" aria-pressed=\"false\" style=\"--chip:#d7dce3\" aria-label=\"Graphite ink\"></button></div>",
+      "css": ".ds-ink-bar {\n  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));\n  height: 24px; background: #f4f4f1;\n}\n.ds-ink-hit {\n  position: relative; display: block; width: 100%; height: 100%; margin: 0; padding: 0;\n  border: 0; border-radius: 0; background: var(--chip, #1db954); cursor: pointer;\n}\n.ds-ink-hit:hover { filter: brightness(0.92); }\n.ds-ink-hit:focus-visible { outline: 2px solid #11110f; outline-offset: -4px; z-index: 2; }\n.ds-ink-hit[aria-pressed=\"true\"]::after {\n  content: \"\"; position: absolute; inset: 4px; pointer-events: none; background-image: repeating-linear-gradient(90deg, #11110f 0 5px, transparent 5px 10px);\n  background-size: 100% 1.5px; background-repeat: no-repeat; animation: ds-trim-march 7s linear infinite;\n}\n@keyframes ds-trim-march { from { background-position: 0 0; } to { background-position: 20px 0; } }"
+    },
+    {
+      "name": "Ink Swatch",
+      "kind": "chip",
+      "refersTo": "swatch",
+      "description": "Square labelless colour chip with name and hex; selected state shows the marching trim and an In use badge.",
+      "html": "<button class=\"ds-swatch\" type=\"button\" aria-pressed=\"true\" style=\"--chip:#1db954\"><span class=\"ds-swatch-chip\"></span><span class=\"ds-swatch-info\"><span class=\"ds-swatch-name\">Spotify</span><span class=\"ds-swatch-hex\">#1DB954</span></span></button>",
+      "css": ".ds-swatch {\n  display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0;\n  border: 1.5px solid #11110f; border-radius: 0; background: #f4f4f1; color: #11110f; text-align: left; cursor: pointer;\n}\n.ds-swatch-chip { position: relative; display: block; height: 96px; border-bottom: 1.5px solid #11110f; background: var(--chip, #1db954); }\n.ds-swatch[aria-pressed=\"true\"] .ds-swatch-chip::after {\n  content: \"\"; position: absolute; inset: 8px; pointer-events: none; background-image: repeating-linear-gradient(90deg, #11110f 0 5px, transparent 5px 10px);\n  background-size: 100% 1.5px; background-repeat: no-repeat; animation: ds-trim-march 7s linear infinite;\n}\n.ds-swatch-info { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 9px 11px 10px; }\n.ds-swatch:hover .ds-swatch-info { background: #11110f; color: #f4f4f1; }\n.ds-swatch-name { font-family: \"Archivo\", \"Helvetica Neue\", Arial, sans-serif; font-size: 1.02rem; font-stretch: 110%; font-weight: 720; line-height: 1.2; }\n.ds-swatch-hex { font-family: \"Spline Sans Mono\", Consolas, monospace; font-size: 0.75rem; color: #56564f; }\n.ds-swatch:hover .ds-swatch-hex { color: #c6c4bb; }\n.ds-swatch:focus-visible { outline: 2px solid #11110f; outline-offset: 4px; }"
+    },
+    {
+      "name": "Proof Plate",
+      "kind": "card",
+      "refersTo": "plate-stage",
+      "description": "Halftone ink stage with crop-mark brackets around a real app screenshot and mono plate caption.",
+      "html": "<figure class=\"ds-plate\"><div class=\"ds-plate-stage\"><div class=\"ds-plate-media\"><img src=\"screenshots/desktop-playing.png\" alt=\"Stylus desktop app\" width=\"1368\" height=\"888\" style=\"display:block;width:100%;height:auto\"></div></div><figcaption><span class=\"ds-plate-no\">Plate 01</span> Desktop app: real capture, Linux build.</figcaption></figure>",
+      "css": ".ds-plate { margin: 0; }\n.ds-plate-stage {\n  position: relative; padding: clamp(14px, 2vw, 24px);\n  border: 1.5px solid #11110f;\n  background-color: #1db954;\n  background-image: radial-gradient(circle at 1px 1px, rgba(17, 17, 15, 0.17) 1.05px, transparent 1.25px);\n  background-size: 9px 9px;\n}\n.ds-plate-stage::before {\n  content: \"\"; position: absolute; inset: -10px; pointer-events: none; --m: #11110f;\n  background-image: linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m));\n  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;\n  background-size: 13px 1.5px, 1.5px 13px, 13px 1.5px, 1.5px 13px, 13px 1.5px, 1.5px 13px, 13px 1.5px, 1.5px 13px; background-repeat: no-repeat;\n}\n.ds-plate-media { border: 1.5px solid #11110f; background: #11110f; }\n.ds-plate figcaption { margin-top: 12px; font-family: \"Spline Sans Mono\", Consolas, monospace; font-size: 0.75rem; line-height: 1.55; color: #56564f; }\n.ds-plate-no { margin-right: 5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #11110f; }"
+    },
+    {
+      "name": "Site Header",
+      "kind": "nav",
+      "description": "Proof-white masthead with wide Archivo wordmark and underline-on-hover navigation.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-brand\" href=\"#top\">Stylus</a><nav class=\"ds-nav\"><a href=\"#features\">Features</a><a href=\"#themes\">Themes</a><a href=\"#desktop\">Desktop</a><a href=\"#download\">Download</a></nav></header>",
+      "css": ".ds-header {\n  display: flex; align-items: center; gap: 28px; min-height: 68px; padding: 0 32px;\n  background: #f4f4f1; border-bottom: 1.5px solid #11110f;\n}\n.ds-brand { display: inline-flex; align-items: center; gap: 10px; color: #11110f; text-decoration: none; font-family: \"Archivo\", Arial, sans-serif; font-size: 1.65rem; font-stretch: 118%; font-weight: 820; letter-spacing: -0.03em; line-height: 1; }\n.ds-nav { display: flex; align-items: center; gap: 28px; }\n.ds-nav a { padding: 6px 0; color: #11110f; font-family: \"Archivo\", Arial, sans-serif; font-size: 0.94rem; font-weight: 500; text-decoration: none; border-bottom: 2px solid transparent; transition: border-color 180ms ease; }\n.ds-nav a:hover { border-bottom-color: #11110f; }\n.ds-nav a:focus-visible { outline: 2px solid #11110f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Inline Code",
+      "kind": "custom",
+      "refersTo": "inline-code",
+      "description": "Proof-white shade chip for shell commands and file paths; square, bordered by its background contrast.",
+      "html": "<code class=\"ds-code\">~/.config/stylus/cookies.txt</code>",
+      "css": ".ds-code {\n  padding: 1px 4px; border-radius: 0;\n  background: #e8e8e4; color: #11110f;\n  font-family: \"Spline Sans Mono\", Consolas, monospace; font-size: 0.84em;\n}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ten-Ink Press Proof",
+    "overview": "Stylus is the one music client for Android, Linux and Windows, and its website is a print-shop press proof of the app's ten-theme ink system. A proof-white sheet, black ink, halftone dot screens, registration crosses and crop marks carry the page; one active ink \u2014 whichever of the app's ten themes is pressed \u2014 runs through it as flat fields, bars and trim details. The page refuses the category default of a dark streaming-app landing page with floating phone mockups and glowing gradients.\n\nDensity alternates like a press sheet: a loud masthead and proof plate, a tight ledger of radio rules, a full-dark library band, a quiet lyrics spread, the ten-swatch ink room, a two-column spec table, then a full-bleed active-ink download field. Everything visible is real: captures of the running app, the supplied geometric mark, and the ten accent values from the app's own palette. There is no illustration and no invented screenshot.",
+    "keyCharacteristics": [
+      "Proof-white paper (paper) and black ink (ink-black), with one active ink from the app's ten themes carried as large flat fields and trim.",
+      "Wide, heavy Archivo display type (stretch 110\u2013125%, weights 720\u2013860) against 0.75rem Spline Sans Mono technical labels in uppercase.",
+      "Zero rounded corners, 1.5px structural black borders, hairline dividers, and no shadows anywhere.",
+      "Print furniture as components: a full-bleed ten-ink horizon bar, crop marks around screenshot plates, registration crosses, halftone dot screens on ink fields, and a marching-dash trim on the selected ink.",
+      "Flat tonal depth: paper \u2192 black band \u2192 full-ink band, never elevation."
+    ],
+    "rules": [
+      {
+        "name": "The One Active Ink Rule",
+        "body": "Exactly one theme ink is live at a time, held in the --ink custom property. Re-inking swaps html[data-ink]; no other hue, gradient or tint is introduced anywhere on the page.",
+        "section": "colors"
+      },
+      {
+        "name": "The Black-on-Ink Rule",
+        "body": "Text and icons that sit on an ink field are always ink-black, never white and never grey. Every one of the ten inks clears 4.5:1 against ink-black (the lowest is Crimson at 5.3:1), so every ink is safe as a button, highlight or full-bleed field.",
+        "section": "colors"
+      },
+      {
+        "name": "The Proof-White Rule",
+        "body": "Paper is a neutral proof white, not a cream or beige stock. A warm ground reads as stationery, not a press sheet.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Voice Rule",
+        "body": "Archivo carries every display and body word; Spline Sans Mono is reserved for labels, specs, captions, sizes, code and ink names. Never set prose in mono; never set a label in Archivo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Label Floor Rule",
+        "body": "Functional and content-bearing text never goes below 0.72rem (11.5px); the standard label size is 0.75rem (12px). Sizes are set in rem so browser zoom scales the proof.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-Ink Rule",
+        "body": "No shadows, no glows, no glass. If an element needs separation, invert the field or draw a 1.5px black rule.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do drive every accent through --ink and the ten html[data-ink] rules; re-inking must change the whole page from one attribute.",
+      "Do set ink-black text on every ink field and ink chip \u2014 all ten inks pass 4.5:1 against it.",
+      "Do keep corners square (0px radius), structural borders at 1.5px ink-black, and hairlines at 1px line.",
+      "Do keep the proof sheet a neutral proof white (paper), never cream.",
+      "Do use the halftone dot screen and crop marks only on ink fields and screenshot plates, never as generic background decoration.",
+      "Do ship only real app captures in plates, each carrying its embedded origin provenance.",
+      "Do keep functional text at 0.72rem or larger (0.75rem standard label size).",
+      "Do preserve focus rings, 44px primary hit targets, at least 24px on text links, aria-pressed on ink controls, and reduced-motion override (the marching trim stops)."
+    ],
+    "donts": [
+      "Don't add rounded corners, pills, circles, box-shadows, glows or glass.",
+      "Don't use white, grey or a second accent for text on ink fields.",
+      "Don't introduce any hue beyond the ten inks and the neutral ink tints; no gradient text or gradient fills.",
+      "Don't revert to the dark streaming-app landing page vocabulary: floating phone mockups, glowing gradients, cards on a dark ground.",
+      "Don't fake an Android phone capture, invent benchmarks, user counts or testimonials.",
+      "Don't tint secondary text with warm cream or brown; use soft on paper and dark-soft on black."
+    ]
+  }
+}
