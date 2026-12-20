@@ -6,25 +6,30 @@ import app.stylus.providers.innertube.models.PlayerResponse
 import app.stylus.providers.innertube.models.bodies.PlayerBody
 import app.stylus.providers.utils.runCatchingCancellable
 import io.ktor.client.call.body
+import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.util.generateNonceSuspend
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
+import java.io.IOException
 
 private suspend fun Innertube.tryContexts(
     body: PlayerBody,
     checkIsValid: Boolean,
     vararg contexts: Context
 ): PlayerResponse? {
-    contexts.forEach { context ->
-        if (!currentCoroutineContext().isActive) return null
+    var lastError: Throwable? = null
+
+    for (context in contexts) {
+        currentCoroutineContext().ensureActive()
 
         logger.info("Trying ${context.client.clientName} ${context.client.clientVersion} ${context.client.platform}")
         val cpn = generateNonceSuspend(16)
-        runCatchingCancellable {
+        val result = runCatchingCancellable {
             client.post(if (context.client.music) PLAYER_MUSIC else PLAYER) {
                 setBody(
                     body.copy(
@@ -39,18 +44,39 @@ private suspend fun Innertube.tryContexts(
                 header("X-Goog-Api-Format-Version", "2")
                 parameter("id", body.videoId)
             }.body<PlayerResponse>().also { logger.info("Got $it") }
+        } ?: run {
+            currentCoroutineContext().ensureActive()
+            return null
         }
-            ?.getOrNull()
-            ?.takeIf { checkIsValid && it.isValid }
-            ?.let {
-                return it.copy(
-                    cpn = cpn,
-                    context = context
-                )
-            }
+
+        val response = result.getOrNull()
+        if (result.isFailure) {
+            lastError = result.exceptionOrNull()
+            // Other clients share the same network; stop hammering them and
+            // let the caller retry the whole resolution with backoff.
+            if (lastError?.isNetworkFailure() == true) break
+        } else if (response != null && (!checkIsValid || response.isValid)) {
+            return response.copy(
+                cpn = cpn,
+                context = context
+            )
+        }
     }
 
+    lastError?.let { throw it }
     return null
+}
+
+private fun Throwable.isNetworkFailure(): Boolean = when (this) {
+    is CancellationException -> false
+
+    is IOException -> true
+
+    is ResponseException -> response.status.value in 500..599 ||
+        response.status.value == 408 ||
+        response.status.value == 429
+
+    else -> cause?.isNetworkFailure() == true
 }
 
 private val PlayerResponse.isValid

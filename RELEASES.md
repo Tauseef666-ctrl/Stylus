@@ -50,6 +50,15 @@ code-signed yet; Windows SmartScreen may show a warning.
   desktop and Android theme pickers (ten themes total).
 - Android **Auto (phone)** theme follows the system light/dark mode and live
   wallpaper accent, with a red-on-black fallback.
+- Playback resilience on Android and desktop: transient network, timeout,
+  HTTP 403/416/429/5xx and expired-stream failures are classified and retried
+  with bounded backoff instead of showing "unknown playback error". Streams are
+  re-resolved and playback resumes near the last position; Android also retries
+  immediately when connectivity returns. Requests now have timeouts and yt-dlp
+  failures are classified with a direct Innertube fallback.
+- Layout fixes: the desktop player bar no longer overflows at narrow window
+  widths and empty-state suggestion chips wrap; Android keeps its upstream
+  layout and hides the playback error overlay while a retry is pending.
 - Android lyrics: LRCLIB results now require a real title match and blank
   cached rows are retried instead of blocking later fetches.
 - Android playback: when yt-dlp is blocked, the player falls back to Innertube

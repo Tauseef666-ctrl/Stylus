@@ -118,6 +118,10 @@ android {
         jniLibs.useLegacyPackaging = true
     }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     androidResources {
         @Suppress("UnstableApiUsage")
         generateLocaleConfig = true
@@ -254,4 +258,6 @@ dependencies {
     implementation(projects.shared.radio)
     implementation(projects.core.data)
     implementation(projects.core.ui)
+
+    testImplementation(kotlin("test-junit"))
 }

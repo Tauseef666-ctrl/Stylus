@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.sound.sampled.AudioFormat
@@ -36,6 +38,7 @@ class FfmpegPlayerEngine(
     val diagnostics: String
         get() = "ffmpeg=$ffmpegExecutable"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val startMutex = Mutex()
     private val mutableState = MutableStateFlow(PlaybackState())
     override val state: StateFlow<PlaybackState> = mutableState.asStateFlow()
 
@@ -52,8 +55,16 @@ class FfmpegPlayerEngine(
     @Volatile
     private var volume: Double = 1.0
 
-    override suspend fun play(stream: AudioStream, song: Song) = withContext(Dispatchers.IO) {
-        startPlayback(stream, startMs = 0, song = song)
+    override suspend fun play(stream: AudioStream, song: Song) =
+        playFrom(stream, song, startPositionMs = 0)
+
+    /** Starts [stream] near [startPositionMs] so desktop recovery can resume. */
+    suspend fun playFrom(stream: AudioStream, song: Song, startPositionMs: Long) {
+        withContext(Dispatchers.IO) {
+            startMutex.withLock {
+                startPlayback(stream, startPositionMs.coerceAtLeast(0), song)
+            }
+        }
     }
 
     override fun pause() {
@@ -84,10 +95,16 @@ class FfmpegPlayerEngine(
     override fun seekTo(positionMs: Long) {
         val stream = currentStream ?: return
         val song = currentSong ?: return
+        val wasPaused = mutableState.value.status == PlaybackState.Status.PAUSED
         val maxPosition = durationMs?.minus(1_000)?.coerceAtLeast(0) ?: Long.MAX_VALUE
         val target = positionMs.coerceIn(0, maxPosition)
 
-        scope.launch { startPlayback(stream, target, song) }
+        scope.launch {
+            startMutex.withLock {
+                startPlayback(stream, target, song)
+                if (wasPaused) pause()
+            }
+        }
     }
 
     override fun setVolume(volume: Double) {
@@ -219,16 +236,24 @@ class FfmpegPlayerEngine(
 
         if (this.process !== process) return
 
-        when {
-            failure != null -> fail(failure)
-            exitCode == 0 -> finish()
-            else -> fail(
-                IllegalStateException(
-                    "ffmpeg exited with code $exitCode" +
-                        stderr.toString().takeIf(String::isNotBlank)?.let { ": $it" }.orEmpty()
-                )
-            )
+        val stderrText = stderr.toString().trim()
+        val cause = failure
+        val rawError = when {
+            cause != null -> buildString {
+                cause.message?.takeIf(String::isNotBlank)?.let(::append)
+                if (stderrText.isNotBlank()) {
+                    if (isNotEmpty()) append(": ")
+                    append(stderrText)
+                }
+                if (isEmpty()) append(cause.toString())
+            }
+
+            exitCode == 0 -> null
+            else -> "ffmpeg exited with code $exitCode" +
+                stderrText.takeIf(String::isNotBlank)?.let { ": $it" }.orEmpty()
         }
+
+        if (rawError == null) finish() else fail(rawError)
     }
 
     private fun finish() {
@@ -242,12 +267,14 @@ class FfmpegPlayerEngine(
             it.copy(
                 status = PlaybackState.Status.ENDED,
                 positionMs = position,
-                error = null
+                error = null,
+                recoverable = false
             )
         }
     }
 
-    private fun fail(error: Throwable) {
+    private fun fail(rawError: String) {
+        val position = currentPositionMs()
         positionJob?.cancel()
         positionJob = null
         closeLine()
@@ -256,19 +283,27 @@ class FfmpegPlayerEngine(
         mutableState.update {
             it.copy(
                 status = PlaybackState.Status.ERROR,
-                positionMs = currentPositionMs(),
-                error = error.message ?: error::class.simpleName
+                positionMs = position,
+                error = PlaybackErrors.playbackMessage(rawError),
+                recoverable = PlaybackErrors.isTransient(rawError)
             )
         }
     }
 
     private fun failStart(error: Throwable) {
+        val rawError = error.message?.takeIf(String::isNotBlank)
+            ?: error::class.simpleName
+            ?: "Playback failed"
         mutableState.value = PlaybackState(
             status = PlaybackState.Status.ERROR,
             song = currentSong,
             positionMs = basePositionMs,
             durationMs = durationMs,
-            error = error.message ?: error::class.simpleName
+            error = PlaybackErrors.playbackMessage(
+                raw = rawError,
+                fallback = "Playback could not start. Please try again."
+            ),
+            recoverable = false
         )
     }
 

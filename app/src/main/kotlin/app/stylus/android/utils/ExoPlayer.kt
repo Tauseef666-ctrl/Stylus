@@ -18,6 +18,7 @@ import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.CacheDataSource
 import kotlinx.coroutines.CancellationException
 import java.io.EOFException
+import java.io.IOException
 import kotlin.math.pow
 
 class RangeHandlerDataSourceFactory(private val parent: DataSource.Factory) : DataSource.Factory {
@@ -57,13 +58,21 @@ class CatchingDataSourceFactory(
             parent.open(dataSpec)
         }.getOrElse { ex ->
             ex.printStackTrace()
+            onError?.invoke(ex)
 
-            if (ex is PlaybackException) throw ex
-            else throw PlaybackException(
-                /* message = */ "Unknown playback error",
-                /* cause = */ ex,
-                /* errorCode = */ PlaybackException.ERROR_CODE_UNSPECIFIED
-            ).also { onError?.invoke(it) }
+            when (ex) {
+                is PlaybackException -> throw ex
+                // Keep IO failures as IOExceptions: Media3 derives the accurate
+                // PlaybackException error code from them and keeps its load-error
+                // handling. Wrapping them turns transient failures into fatal
+                // unexpected errors and hides the cause from the UI.
+                is IOException -> throw ex
+                else -> throw PlaybackException(
+                    /* message = */ "Unknown playback error",
+                    /* cause = */ ex,
+                    /* errorCode = */ PlaybackException.ERROR_CODE_IO_UNSPECIFIED
+                )
+            }
         }
 
         override fun getResponseHeaders(): Map<String, List<String>> = parent.responseHeaders

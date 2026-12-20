@@ -17,6 +17,8 @@ import android.media.audiofx.LoudnessEnhancer
 import android.media.audiofx.PresetReverb
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Bundle
 import android.os.SystemClock
 import android.support.v4.media.session.MediaSessionCompat
@@ -43,7 +45,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
-import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
@@ -88,7 +89,6 @@ import app.stylus.android.utils.activityPendingIntent
 import app.stylus.android.utils.asDataSource
 import app.stylus.android.utils.broadcastPendingIntent
 import app.stylus.android.utils.defaultDataSource
-import app.stylus.android.utils.findCause
 import app.stylus.android.utils.findNextMediaItemById
 import app.stylus.android.utils.forcePlayFromBeginning
 import app.stylus.android.utils.forceSeekToNext
@@ -99,7 +99,6 @@ import app.stylus.android.utils.intent
 import app.stylus.android.utils.mediaItems
 import app.stylus.android.utils.progress
 import app.stylus.android.utils.readOnlyWhen
-import app.stylus.android.utils.retryIf
 import app.stylus.android.utils.setPlaybackPitch
 import app.stylus.android.utils.shouldBePlaying
 import app.stylus.android.utils.thumbnail
@@ -238,6 +237,16 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
     private var volumeNormalizationJob: Job? = null
     private var sponsorBlockJob: Job? = null
 
+    private val uriCache = UriCache<String, Long?>()
+    private var playbackRetryJob: Job? = null
+    private var playbackRetryAttempts = 0
+    private var playbackRetryMediaId: String? = null
+    private var playbackRetryPosition = 0L
+    private var playbackRetryPlayWhenReady = false
+    private var isPlaybackRetryPending by mutableStateOf(false)
+    private var connectivityManager: ConnectivityManager? = null
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+
     override var isInvincibilityEnabled by mutableStateOf(false)
 
     private var audioManager: AudioManager? = null
@@ -357,6 +366,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
         }
 
         maybeResumePlaybackWhenDeviceConnected()
+        registerNetworkCallback()
 
         preferenceUpdaterJob = coroutineScope.launch {
             fun <T : Any> subscribe(
@@ -425,10 +435,33 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
         super.onTaskRemoved(rootIntent)
     }
 
-    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) =
+    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
         maybeSavePlayerQueue()
 
+        if (
+            playbackRetryJob != null &&
+            reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST
+        ) resetPlaybackRetry()
+    }
+
+    override fun onPlaybackStateChanged(playbackState: Int) {
+        if (playbackState == Player.STATE_READY) resetPlaybackRetry()
+    }
+
+    override fun onPositionDiscontinuity(
+        oldPosition: Player.PositionInfo,
+        newPosition: Player.PositionInfo,
+        reason: Int
+    ) {
+        if (reason == Player.DISCONTINUITY_REASON_SEEK && playbackRetryJob != null) {
+            resetPlaybackRetry()
+        }
+    }
+
     override fun onDestroy() {
+        unregisterNetworkCallback()
+        resetPlaybackRetry()
+
         runCatching {
             maybeSavePlayerQueue()
 
@@ -496,6 +529,8 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
     }
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+        resetPlaybackRetry()
+
         if (
             AppearancePreferences.hideExplicit &&
             mediaItem?.mediaMetadata?.extras?.songBundle?.explicit == true
@@ -532,14 +567,12 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
     override fun onPlayerError(error: PlaybackException) {
         super.onPlayerError(error)
 
-        if (
-            error.findCause<InvalidResponseCodeException>()?.responseCode == 416
-        ) {
-            player.pause()
-            player.prepare()
-            player.play()
+        if (PlaybackRetryPolicy.shouldRetry(error, playbackRetryAttempts)) {
+            schedulePlaybackRetry()
             return
         }
+
+        resetPlaybackRetry()
 
         if (!PlayerPreferences.skipOnError || !player.hasNextMediaItem()) return
 
@@ -578,6 +611,85 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
 
     private fun maybeRecoverPlaybackError() {
         if (player.playerError != null) player.prepare()
+    }
+
+    private fun schedulePlaybackRetry() {
+        val mediaItem = player.currentMediaItem ?: return
+
+        val attempt = playbackRetryAttempts
+        playbackRetryAttempts = attempt + 1
+        playbackRetryMediaId = mediaItem.mediaId
+        playbackRetryPosition = player.currentPosition
+        playbackRetryPlayWhenReady = player.playWhenReady
+        isPlaybackRetryPending = true
+
+        playbackRetryJob?.cancel()
+        playbackRetryJob = coroutineScope.launch {
+            delay(PlaybackRetryPolicy.retryDelayMillis(attempt))
+            withContext(Dispatchers.Main) {
+                playbackRetryJob = null
+                retryPlayback()
+            }
+        }
+    }
+
+    private fun retryPendingPlaybackNow() {
+        if (playbackRetryJob == null) return
+
+        playbackRetryJob?.cancel()
+        playbackRetryJob = null
+        retryPlayback()
+    }
+
+    private fun retryPlayback() {
+        if (player.playerError == null) {
+            resetPlaybackRetry()
+            return
+        }
+        if (player.currentMediaItem?.mediaId != playbackRetryMediaId) {
+            resetPlaybackRetry()
+            return
+        }
+
+        // Expired stream URLs stay cached in uriCache, so clear it to force a re-resolve.
+        uriCache.clear()
+        player.seekTo(player.currentMediaItemIndex, playbackRetryPosition)
+        player.prepare()
+        if (playbackRetryPlayWhenReady) player.play()
+    }
+
+    private fun resetPlaybackRetry() {
+        playbackRetryJob?.cancel()
+        playbackRetryJob = null
+        playbackRetryAttempts = 0
+        playbackRetryMediaId = null
+        isPlaybackRetryPending = false
+    }
+
+    private fun registerNetworkCallback() {
+        val manager = getSystemService<ConnectivityManager>() ?: return
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                handler.post { retryPendingPlaybackNow() }
+            }
+        }
+
+        runCatching { manager.registerDefaultNetworkCallback(callback) }
+            .onSuccess {
+                connectivityManager = manager
+                networkCallback = callback
+            }
+    }
+
+    private fun unregisterNetworkCallback() {
+        val manager = connectivityManager
+        val callback = networkCallback
+        connectivityManager = null
+        networkCallback = null
+
+        if (manager != null && callback != null) {
+            runCatching { manager.unregisterNetworkCallback(callback) }
+        }
     }
 
     private fun maybeProcessRadio() {
@@ -1093,7 +1205,8 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                 }
             },
             context = applicationContext,
-            cache = cache
+            cache = cache,
+            uriCache = uriCache
         ),
         /* extractorsFactory = */
         DefaultExtractorsFactory()
@@ -1148,6 +1261,9 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
     inner class Binder : AndroidBinder() {
         val player: ExoPlayer
             get() = this@PlayerService.player
+
+        val isPlaybackRetryPending: Boolean
+            get() = this@PlayerService.isPlaybackRetryPending
 
         val cache: Cache
             get() = this@PlayerService.cache
@@ -1503,6 +1619,6 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
             }
         }.handleUnknownErrors {
             uriCache.clear()
-        }.retryIf<Throwable>(maxRetries = 2)
+        }
     }
 }

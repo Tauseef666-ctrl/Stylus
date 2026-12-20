@@ -5,6 +5,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -22,10 +24,16 @@ import java.util.concurrent.TimeUnit
  * `cookies.txt` via `STYLUS_COOKIES`, or place it at
  * `~/.config/stylus/cookies.txt`.
  */
+@Suppress("TooGenericExceptionCaught")
 class YtDlp(
     private val executable: String? = findExecutable(),
-    private val cookiesFile: String? = findCookiesFile()
+    private val cookiesFile: String? = findCookiesFile(),
+    private val timeoutSeconds: Long = DEFAULT_TIMEOUT_SECONDS
 ) {
+    init {
+        require(timeoutSeconds > 0) { "timeoutSeconds must be positive" }
+    }
+
     private val debug: Boolean = !System.getenv("STYLUS_YTDLP_DEBUG").isNullOrBlank()
 
     val isAvailable: Boolean
@@ -34,16 +42,31 @@ class YtDlp(
     val diagnostics: String
         get() = "executable=${executable ?: "none"} cookies=${cookiesFile ?: "none"}"
 
-    suspend fun getAudioUrl(videoId: String): String? = withContext(Dispatchers.IO) {
-        val binary = executable ?: return@withContext null
-        val output = run(commandFor(binary, videoId)) ?: return@withContext null
+    suspend fun getAudioUrl(videoId: String): String? = resolveAudioUrl(videoId).getOrNull()
 
-        output.lineSequence().firstOrNull {
+    internal suspend fun resolveAudioUrl(videoId: String): Result<String> = withContext(Dispatchers.IO) {
+        val binary = executable ?: return@withContext Result.failure(
+            AudioResolveException(
+                ResolveFailureKind.CONFIGURATION,
+                "No playable audio URL returned by YouTube. Install yt-dlp (and Deno) or set " +
+                    "STYLUS_YTDLP to enable the resolver. If YouTube asks you to confirm you are not a bot, " +
+                    "provide a cookies.txt via STYLUS_COOKIES or ~/.config/stylus/cookies.txt."
+            )
+        )
+
+        val outcome = run(commandFor(binary, videoId))
+        val url = outcome.output.lineSequence().firstOrNull {
             it.startsWith("http://") || it.startsWith("https://")
+        }
+
+        if (outcome.startError == null && !outcome.timedOut && outcome.exitCode == 0 && url != null) {
+            Result.success(url)
+        } else {
+            Result.failure(classifyYtDlpFailure(outcome))
         }
     }
 
-    private suspend fun run(command: List<String>): String? {
+    private suspend fun run(command: List<String>): YtDlpOutcome {
         val process = try {
             ProcessBuilder(command)
                 .redirectErrorStream(true)
@@ -56,22 +79,25 @@ class YtDlp(
                     )
                 }
                 .start()
-        } catch (_: Exception) {
-            return null
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            return YtDlpOutcome(startError = exception)
         }
 
         return try {
             val (finished, output) = readOutput(process)
+            val exitCode = if (finished) process.exitValue() else null
 
             if (debug) {
                 System.err.println("[yt-dlp] command=${command.joinToString(" ")}")
                 System.err.println(
-                    "[yt-dlp] finished=$finished exit=${if (finished) process.exitValue() else "timeout"}"
+                    "[yt-dlp] finished=$finished exit=${exitCode ?: "timeout"}"
                 )
                 System.err.println("[yt-dlp] output=${output.take(2_000)}")
             }
 
-            if (!finished || process.exitValue() != 0) null else output
+            YtDlpOutcome(output = output, exitCode = exitCode, timedOut = !finished)
         } finally {
             if (process.isAlive) process.destroyForcibly()
         }
@@ -82,13 +108,27 @@ class YtDlp(
         // still unread can deadlock if yt-dlp writes more than the pipe
         // buffer, and it also blocks forever after a timeout.
         val outputDeferred = async(Dispatchers.IO) {
-            process.inputStream.bufferedReader().use { it.readText() }
+            try {
+                process.inputStream.bufferedReader().use { it.readText() }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                ""
+            }
         }
 
         // Solving the player JavaScript challenge can take several seconds,
         // especially the first time Deno caches its runtime.
-        val finished = process.waitFor(120, TimeUnit.SECONDS)
-        if (!finished) process.destroyForcibly()
+        var finished = false
+        try {
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds)
+            while (!finished && System.nanoTime() < deadline) {
+                currentCoroutineContext().ensureActive()
+                finished = process.waitFor(100, TimeUnit.MILLISECONDS)
+            }
+        } finally {
+            if (!finished && process.isAlive) process.destroyForcibly()
+        }
 
         // Killing the process can close the pipe mid-read, so treat a
         // failed read as empty output instead of failing the resolve.
@@ -116,6 +156,8 @@ class YtDlp(
             add("--force-ipv4")
         }
 
+        add("--socket-timeout")
+        add("15")
         add("--get-url")
         add("--format")
         add("bestaudio[ext=m4a]/bestaudio/best")
@@ -127,6 +169,8 @@ class YtDlp(
     }
 
     companion object {
+        const val DEFAULT_TIMEOUT_SECONDS: Long = 60L
+
         private fun findExecutable(): String? = ToolLocator.find(
             envVar = "STYLUS_YTDLP",
             names = if (ToolLocator.isWindows) {
@@ -161,3 +205,116 @@ class YtDlp(
         }
     }
 }
+
+internal data class YtDlpOutcome(
+    val output: String = "",
+    val exitCode: Int? = null,
+    val timedOut: Boolean = false,
+    val startError: Throwable? = null
+)
+
+internal fun classifyYtDlpFailure(outcome: YtDlpOutcome): AudioResolveException =
+    classifyYtDlpFailure(
+        output = outcome.output,
+        exitCode = outcome.exitCode,
+        timedOut = outcome.timedOut,
+        startError = outcome.startError
+    )
+
+internal fun classifyYtDlpFailure(
+    output: String,
+    exitCode: Int?,
+    timedOut: Boolean = false,
+    startError: Throwable? = null
+): AudioResolveException = when {
+    startError != null -> AudioResolveException(
+        ResolveFailureKind.CONFIGURATION,
+        "yt-dlp could not be started: ${startError.message ?: startError::class.simpleName}.",
+        startError
+    )
+
+    timedOut -> AudioResolveException(
+        ResolveFailureKind.NETWORK,
+        "Network error: yt-dlp timed out while contacting YouTube. Check your connection and try again."
+    )
+
+    else -> {
+        val text = output.lowercase()
+        val detail = lastMeaningfulLine(output)
+        when {
+            BOT_CHECK_MARKERS.any(text::contains) -> AudioResolveException(
+                ResolveFailureKind.UNAVAILABLE,
+                "Track unavailable: YouTube requires sign-in or bot verification. " +
+                    "Provide a cookies.txt via STYLUS_COOKIES or ~/.config/stylus/cookies.txt."
+            )
+
+            UNAVAILABLE_MARKERS.any(text::contains) -> AudioResolveException(
+                ResolveFailureKind.UNAVAILABLE,
+                "Track unavailable or restricted on YouTube." +
+                    detail?.let { " ($it)" }.orEmpty()
+            )
+
+            NETWORK_MARKERS.any(text::contains) -> AudioResolveException(
+                ResolveFailureKind.NETWORK,
+                "Network error while resolving audio with yt-dlp. Check your connection and try again."
+            )
+
+            else -> AudioResolveException(
+                ResolveFailureKind.UNKNOWN,
+                "Could not resolve audio with yt-dlp " +
+                    "(${exitCode?.let { "exit code $it" } ?: "no exit code"})" +
+                    detail?.let { ": $it" }.orEmpty()
+            )
+        }
+    }
+}
+
+private val BOT_CHECK_MARKERS = listOf(
+    "sign in to confirm",
+    "not a bot",
+    "login_required",
+    "confirm your age",
+    "age-restricted"
+)
+
+private val UNAVAILABLE_MARKERS = listOf(
+    "video unavailable",
+    "this video is unavailable",
+    "private video",
+    "has been removed",
+    "not available in your country",
+    "content is not available",
+    "members-only",
+    "requested format is not available"
+)
+
+private val NETWORK_MARKERS = listOf(
+    "unable to download",
+    "failed to resolve",
+    "getaddrinfo",
+    "name resolution",
+    "connection refused",
+    "connection reset",
+    "timed out",
+    "timeout",
+    "network is unreachable",
+    "no route to host",
+    "temporary failure",
+    "remote end closed",
+    "unable to connect",
+    "http error 5",
+    "http error 429",
+    "eof occurred",
+    "certificate verify failed",
+    "ssl:"
+)
+
+private fun lastMeaningfulLine(output: String): String? = output
+    .lineSequence()
+    .map(String::trim)
+    .filter(String::isNotEmpty)
+    .lastOrNull()
+    ?.removePrefix("ERROR:")
+    ?.trim()
+    ?.takeIf(String::isNotEmpty)
+    ?.take(160)

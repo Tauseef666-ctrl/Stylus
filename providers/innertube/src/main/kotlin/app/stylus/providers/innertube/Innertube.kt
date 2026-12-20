@@ -7,6 +7,7 @@ import app.stylus.providers.innertube.models.Thumbnail
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpResponseValidator
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.plugins.compression.ContentEncoding
@@ -63,6 +64,12 @@ object Innertube {
 
         install(ContentNegotiation) {
             json(json)
+        }
+
+        install(HttpTimeout) {
+            connectTimeoutMillis = 5_000
+            requestTimeoutMillis = 15_000
+            socketTimeoutMillis = 15_000
         }
 
         install(ContentEncoding) {

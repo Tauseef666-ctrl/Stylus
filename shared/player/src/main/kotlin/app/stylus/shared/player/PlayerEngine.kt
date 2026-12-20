@@ -9,7 +9,8 @@ data class PlaybackState(
     val song: Song? = null,
     val positionMs: Long = 0,
     val durationMs: Long? = null,
-    val error: String? = null
+    val error: String? = null,
+    val recoverable: Boolean = false
 ) {
     enum class Status {
         STOPPED,

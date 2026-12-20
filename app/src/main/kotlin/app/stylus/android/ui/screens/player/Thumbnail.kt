@@ -51,12 +51,8 @@ import app.stylus.android.Database
 import app.stylus.android.LocalPlayerServiceBinder
 import app.stylus.android.R
 import app.stylus.android.preferences.PlayerPreferences
-import app.stylus.android.service.LoginRequiredException
-import app.stylus.android.service.PlayableFormatNotFoundException
-import app.stylus.android.service.RestrictedVideoException
-import app.stylus.android.service.UnplayableException
-import app.stylus.android.service.VideoIdMismatchException
 import app.stylus.android.service.isLocal
+import app.stylus.android.service.userMessageRes
 import app.stylus.android.ui.modifiers.onSwipe
 import app.stylus.android.utils.forceSeekToNext
 import app.stylus.android.utils.forceSeekToPrevious
@@ -68,8 +64,6 @@ import app.stylus.core.ui.LocalAppearance
 import app.stylus.core.ui.utils.px
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
-import java.net.UnknownHostException
-import java.nio.channels.UnresolvedAddressException
 
 @Composable
 fun Thumbnail(
@@ -92,6 +86,7 @@ fun Thumbnail(
     val [colorPalette, _, _, thumbnailShape] = LocalAppearance.current
 
     val [window, error] = windowState()
+    val visibleError = error.takeUnless { binder?.isPlaybackRetryPending == true }
 
     val coroutineScope = rememberCoroutineScope()
     val transitionState = remember { SeekableTransitionState(false) }
@@ -154,7 +149,7 @@ fun Thumbnail(
             label = ""
         )
         val blurRadius by animateDpAsState(
-            targetValue = if (isShowingLyrics || error != null || isShowingStatsForNerds) 8.dp else 0.dp,
+            targetValue = if (isShowingLyrics || visibleError != null || isShowingStatsForNerds) 8.dp else 0.dp,
             animationSpec = tween(500),
             label = ""
         )
@@ -244,24 +239,11 @@ fun Thumbnail(
             )
 
             PlaybackError(
-                isDisplayed = error != null,
+                isDisplayed = visibleError != null,
                 messageProvider = {
                     if (currentWindow.mediaItem.isLocal) stringResource(R.string.error_local_music_deleted)
-                    else when (error?.cause?.cause) {
-                        is UnresolvedAddressException, is UnknownHostException ->
-                            stringResource(R.string.error_network)
-
-                        is PlayableFormatNotFoundException -> stringResource(R.string.error_unplayable)
-
-                        is UnplayableException -> stringResource(R.string.error_source_deleted)
-
-                        is LoginRequiredException, is RestrictedVideoException ->
-                            stringResource(R.string.error_server_restrictions)
-
-                        is VideoIdMismatchException -> stringResource(R.string.error_id_mismatch)
-
-                        else -> stringResource(R.string.error_unknown_playback)
-                    }
+                    else visibleError?.let { stringResource(it.userMessageRes()) }
+                        ?: stringResource(R.string.error_unknown_playback)
                 },
                 onDismiss = { binder?.player?.prepare() },
                 modifier = Modifier.height(height.px.dp)

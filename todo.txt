@@ -282,6 +282,17 @@ Personal features (Android + Linux + Windows)
 
 Notes / decisions log
 --------------------
+- 2026-12-20: Playback reliability pass. Shared resolver classifies failures,
+  retries transient network errors with backoff, dedupes concurrent resolves
+  and falls back between yt-dlp and direct Innertube URLs; Innertube/yt-dlp
+  got timeouts. Desktop auto-recovers transient FFmpeg/stream errors by
+  re-resolving and resuming at the last position (4 attempts, 1-8s backoff)
+  with a status notice; fixed player-bar overflow on narrow windows and
+  suggestion-chip wrapping. Android retries transient ExoPlayer errors up to
+  5 times (1-15s backoff), preserves position/play intent, retries immediately
+  on connectivity return, hides the error overlay while pending, and maps errors
+  to readable messages. Tests: shared:network 23, desktop existing suite, and
+  5 new Android PlaybackRetryPolicy tests.
 - 2026-12-19: Release workflow run 50459867590 passed all jobs and published
   GitHub release v1.0.0 with signed Android APK (34.3 MB), Linux tar.gz/deb,
   Windows zip/MSI and SHA256SUMS. Release APK signature verified with
