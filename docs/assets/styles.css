@@ -406,7 +406,8 @@ textarea {
 .search-radio,
 .lyrics,
 .themes,
-.desktop-android {
+.desktop-android,
+.android-gallery {
   border-top: 1px solid var(--line);
 }
 
@@ -1114,6 +1115,40 @@ code {
   font-size: 0.84em;
 }
 
+/* Android phone gallery */
+
+.phone-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(32px, 4vw, 52px) clamp(20px, 3vw, 36px);
+  align-items: start;
+}
+
+.phone-plate {
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.phone-plate .plate-stage {
+  padding: clamp(10px, 1.4vw, 16px);
+}
+
+.phone-plate .plate-media img {
+  aspect-ratio: 480 / 1068;
+}
+
+.phone-plate figcaption {
+  padding-left: 0;
+  text-indent: 0;
+}
+
+.phone-plate .plate-no {
+  display: block;
+  width: auto;
+  margin-bottom: 3px;
+}
+
 /* Download band */
 
 .download-band {
@@ -1481,6 +1516,10 @@ code {
     align-items: start;
   }
 
+  .phone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .edition-row {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -1634,6 +1673,15 @@ code {
   .swatch-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+
+  .phone-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .phone-plate {
+    max-width: 340px;
   }
 
   .swatch-chip {

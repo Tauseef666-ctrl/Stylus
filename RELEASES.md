@@ -20,8 +20,8 @@ artifacts plus `SHA256SUMS`.
 ```bash
 git checkout port/cross-platform
 git pull --ff-only
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.0.2
+git push origin v1.0.2
 ```
 
 You can also run the workflow manually from the Actions tab and provide a
@@ -40,6 +40,16 @@ Without them the Android artifacts are unsigned. Desktop artifacts are not
 code-signed yet; Windows SmartScreen may show a warning.
 
 ## Version history
+
+### 1.0.2 — Android icon fix and phone captures
+
+- Replaced the last old-logo Android assets (`ic_launcher-playstore.png`
+  and the Fastlane store icon) with the Stylus mark so every Android icon,
+  the README and the store metadata match the rest of the app.
+- Added six real Android phone screenshots to the website: now playing,
+  Quick picks, albums, search, artist and album pages, all from the Android
+  store captures in `fastlane/`.
+- Website copy, navigation and downloads updated for 1.0.2.
 
 ### 1.0.1 — desktop layout and Android fixes
 

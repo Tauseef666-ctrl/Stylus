@@ -16,14 +16,14 @@ upstream copyright notices and GPL-3.0 licensing remain in place.
 
 ## Latest release
 
-**Stylus 1.0.1** is out now:
-[download for Android, Linux and Windows](https://github.com/Tauseef666-ctrl/Stylus/releases/tag/v1.0.1) ·
+**Stylus 1.0.2** is out now:
+[download for Android, Linux and Windows](https://github.com/Tauseef666-ctrl/Stylus/releases/tag/v1.0.2) ·
 [website](https://tauseef666-ctrl.github.io/Stylus/) ·
-[release notes](RELEASES.md#101--desktop-layout-android-fixes).
+[release notes](RELEASES.md#102--android-icon-fix-and-phone-captures).
 
-This release restores the original ViTune desktop layout, adds the ten-theme set
-plus **Auto (phone)** on Android, applies the Stylus logo everywhere, and fixes
-Android lyrics fetching and playback start.
+This release replaces the last old Android logo assets with the Stylus mark
+and adds six real Android phone screenshots to the website. It carries the
+same desktop layout, ten themes and playback fixes as 1.0.1.
 
 ## Desktop preview
 
@@ -224,7 +224,7 @@ The APK is written to `app/build/outputs/apk/debug/`.
 
 ## Release process
 
-Push a tag such as `v1.0.1`. The
+Push a tag such as `v1.0.2`. The
 [release workflow](./.github/workflows/release.yml) builds all platforms and
 publishes a GitHub Release containing:
 
@@ -239,8 +239,8 @@ Optional Android signing secrets:
 - `STYLUS_KEYSTORE_PASSWORD`
 - `STYLUS_KEYSTORE_ALIAS`
 
-Version handling: tags drive the version name (`v1.0.1` becomes `1.0.1`) and
-the Android version code (`1.0.1` becomes `10000100`). `ANDROID_VERSION_CODE`
+Version handling: tags drive the version name (`v1.0.2` becomes `1.0.2`) and
+the Android version code (`1.0.2` becomes `10000200`). `ANDROID_VERSION_CODE`
 can still override the code for local experiments.
 
 ## Testing

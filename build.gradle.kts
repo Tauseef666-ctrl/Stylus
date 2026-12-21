@@ -22,7 +22,7 @@ tasks.register<Delete>("clean") {
 }
 
 val topLevelLibs = libs
-val stylusVersion = providers.gradleProperty("stylus.version").getOrElse("1.0.1")
+val stylusVersion = providers.gradleProperty("stylus.version").getOrElse("1.0.2")
 
 allprojects {
     group = "app.stylus"

@@ -28,7 +28,7 @@ One music client across Android, Linux and Windows: the upstream Android app plu
 
 ## Operating Context
 
-- Downloads are published as GitHub Releases on `Tauseef666-ctrl/Stylus`; the current release is **1.0.1**.
+- Downloads are published as GitHub Releases on `Tauseef666-ctrl/Stylus`; the current release is **1.0.2**.
 - Android: universal APK (arm64-v8a + x86_64).
 - Linux: portable `.tar.gz` and `.deb`; bundled `yt-dlp`, Deno and static FFmpeg, MPRIS2 and tray support.
 - Windows: `.msi` installer and `.zip` portable build; CI-built and not yet manually tested on physical Windows hardware.
@@ -59,11 +59,12 @@ One music client across Android, Linux and Windows: the upstream Android app plu
 ## Evidence on Hand
 
 - Real desktop screenshots: `docs/screenshots/desktop-library.png`, `desktop-playing.png`, `desktop-playlists.png`, `desktop-search.png`.
+- Real Android captures: `docs/screenshots/android-lyrics.png` (emulator landscape) and six phone screenshots from `fastlane/metadata/android/en-US/images/phoneScreenshots/` copied to `docs/screenshots/android-*.png`.
 - Real logo assets: `desktopApp/icons/icon.svg`, `desktopApp/icons/icon.png`, `app/src/main/ic_launcher-playstore.png`.
 - Feature and platform details: `README.md`, `RELEASES.md`, `todo.txt`.
-- Release artifacts: GitHub Releases for `v1.0.1` (Android APK; Linux `.tar.gz`/`.deb`; Windows `.zip`/`.msi`; `SHA256SUMS`).
+- Release artifacts: GitHub Releases for `v1.0.2` (Android APK; Linux `.tar.gz`/`.deb`; Windows `.zip`/`.msi`; `SHA256SUMS`).
 - Android runtime verified on an emulator: full track playback past 30 seconds and full lyrics display. Desktop local playback verified; live YouTube desktop playback blocked by bot-check in the test network.
-- No Android phone screenshots exist yet; do not mock one as a real capture.
+- Android phone screenshots come from the app's real `fastlane` store captures, not mocks.
 
 ## Product Principles
 
