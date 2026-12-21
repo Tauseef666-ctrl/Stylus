@@ -39,6 +39,11 @@ Configure these repository secrets to sign Android release APKs:
 Without them the Android artifacts are unsigned. Desktop artifacts are not
 code-signed yet; Windows SmartScreen may show a warning.
 
+The current Android release signing key is stored outside the repository at
+`~/.config/stylus/android-signing/` (`stylus-release.keystore` plus
+`password.txt`). Back that folder up: losing it would force another signature
+change for future updates.
+
 ## Version history
 
 ### 1.0.2 — Android icon fix and phone captures
@@ -50,6 +55,11 @@ code-signed yet; Windows SmartScreen may show a warning.
   Quick picks, albums, search, artist and album pages, all from the Android
   store captures in `fastlane/`.
 - Website copy, navigation and downloads updated for 1.0.2.
+- Re-signed the Android APK with a replacement 4096-bit RSA release key
+  (`CN=Stylus, O=Stylus, C=IN`, SHA-256
+  `A6:C5:2E:41:38:0A:9D:69:84:C5:DF:26:FF:3B:13:13:FE:58:08:9D:44:B4:2F:45:FF:1F:55:AF:97:3D:64:CD`)
+  because the original 1.0.1 signing key was no longer available. Android
+  users upgrading from 1.0.1 must uninstall it before installing 1.0.2.
 
 ### 1.0.1 — desktop layout and Android fixes
 
