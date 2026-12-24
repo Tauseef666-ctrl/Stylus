@@ -18,7 +18,6 @@ upstream copyright notices and GPL-3.0 licensing remain in place.
 
 **Stylus 1.0.2** is out now:
 [download for Android, Linux and Windows](https://github.com/Tauseef666-ctrl/Stylus/releases/tag/v1.0.2) ·
-[website](https://tauseef666-ctrl.github.io/Stylus/) ·
 [release notes](RELEASES.md#102--android-icon-fix-and-phone-captures).
 
 This release replaces the last old Android logo assets with the Stylus mark
